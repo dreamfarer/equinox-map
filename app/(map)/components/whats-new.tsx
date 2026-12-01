@@ -50,12 +50,11 @@ export default function WhatsNew() {
                         },
                     },
                     {
-                        disableActiveInteraction: true,
-                        element: '#mapChooser',
+                        element: '#map',
                         popover: {
-                            title: 'Switch Maps',
+                            title: 'Share Locations',
                             description:
-                                'equinoxmap.app finally supports all ride islands! Use the dropdown to switch maps.',
+                                'Click a spot or marker, then copy the URL to share it with your friends.',
                         },
                     },
                 ],
