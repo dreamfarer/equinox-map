@@ -5,6 +5,7 @@ import styles from '@/app/(map)/components/map-chooser/map-chooser.module.css';
 import Dropdown from '@/app/(shared)/components/dropdown/dropdown';
 import { useMapContext } from '@/app/(map)/context/map-context';
 import PatchLink from '@/app/(shared)/components/patch-link/patch-link';
+import { mapPath } from '@/lib/share-url';
 
 export default function MapChooser() {
     const { activeMapName, allMapNames, getMapIdByName } = useMapContext();
@@ -13,7 +14,7 @@ export default function MapChooser() {
     function onSelect(name: string) {
         const id = getMapIdByName(name);
 
-        if (id) router.replace(id === 'alderwood' ? '/' : `/${id}`);
+        if (id) router.replace(mapPath(id));
     }
 
     return (

@@ -34,7 +34,9 @@ export default function Tutorial() {
 
     // Effect events always see the latest render, so the tour can fly to the
     // marker once the map is ready without restarting.
-    const flyToKathy = useEffectEvent(() => flyToMarker('kathy'));
+    const flyToKathy = useEffectEvent(() =>
+        flyToMarker('kathy', { updateUrl: false })
+    );
 
     const createTour = useEffectEvent(
         (

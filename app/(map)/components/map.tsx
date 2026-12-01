@@ -10,7 +10,8 @@ import { useMarkerContext } from '@/app/(map)/context/marker-context';
 import { useUpdateCollectedMarkers } from '@/app/(map)/hooks/use-update-collected-markers';
 import { useMarkerHover } from '@/app/(map)/hooks/use-marker-hover';
 import { useTileBackground } from '@/app/(map)/hooks/use-tile-background';
-import { usePendingFlyTo } from '@/app/(map)/hooks/use-pending-fly-to';
+import { useApplyShareUrl } from '@/app/(map)/hooks/use-apply-share-url';
+import { useShareUrlOnClick } from '@/app/(map)/hooks/use-share-url-on-click';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import styles from '@/app/(map)/components/map.module.css';
 import { useEffect } from 'react';
@@ -33,7 +34,8 @@ export default function Map({ initialMap }: Props) {
     useUpdateCollectedMarkers();
     useMarkerHover();
     useTileBackground();
-    usePendingFlyTo();
+    useApplyShareUrl();
+    useShareUrlOnClick();
 
     return (
         <div className={styles.fullScreen}>
