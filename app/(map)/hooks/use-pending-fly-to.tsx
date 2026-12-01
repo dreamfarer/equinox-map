@@ -14,15 +14,19 @@ export function usePendingFlyTo() {
     useEffect(() => {
         if (!pendingFlyToMarkerId || !mapInstance) return;
         const feature = allFeatures[pendingFlyToMarkerId];
+
         if (!feature || feature.properties.map !== activeMapId) return;
 
         const [lng, lat] = feature.geometry.coordinates;
+
         const fly = () => {
             mapInstance.flyTo({ center: [lng, lat], zoom: 6, essential: true });
             setActivePopupByFeature(feature);
             setPendingFlyToMarkerId(null);
         };
+
         mapInstance.once('idle', fly);
+
         return () => {
             mapInstance.off('idle', fly);
         };

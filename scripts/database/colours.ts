@@ -22,11 +22,13 @@ export async function addMissingColours(ids: string[]): Promise<string[]> {
         : {};
 
     const added = ids.filter((id) => !(id in colours));
+
     for (const id of added) colours[id] = placeholderColours;
 
     const sorted = Object.fromEntries(
         Object.entries(colours).sort(([a], [b]) => collator.compare(a, b))
     );
+
     await writeFile(
         coloursPath,
         await prettier.format(JSON.stringify(sorted), {

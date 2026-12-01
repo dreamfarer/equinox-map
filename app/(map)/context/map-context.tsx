@@ -70,7 +70,9 @@ export function MapProvider({ children }: MapProviderProps) {
 
 export function useMapContext() {
     const context = useContext(MapContext);
+
     if (!context)
         throw new Error('useMapContext must be used inside <MapProvider>');
+
     return context;
 }

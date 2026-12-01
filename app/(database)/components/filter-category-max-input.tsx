@@ -25,6 +25,7 @@ export default function FilterCategoryMaxInput({
     const setOptionValue = (option: string, value: string) => {
         const nextFilter = getClonedFilter();
         const nextCategoryMap = nextFilter.get(category);
+
         if (!nextCategoryMap) return;
         nextCategoryMap.set(option, value);
         writeFilter(nextFilter);
@@ -33,6 +34,7 @@ export default function FilterCategoryMaxInput({
     const resetCategory = () => {
         const nextFilter = getClonedFilter();
         const nextCategoryMap = nextFilter.get(category);
+
         if (!nextCategoryMap) return;
         nextCategoryMap.forEach((_, option) => {
             nextCategoryMap.set(option, '');
@@ -55,6 +57,7 @@ export default function FilterCategoryMaxInput({
                 {options.map((option) => {
                     const value = categoryMap.get(option);
                     const displayValue = typeof value === 'string' ? value : '';
+
                     return (
                         <div key={option} className={styles.entry}>
                             <label className={styles.label}>{option}</label>

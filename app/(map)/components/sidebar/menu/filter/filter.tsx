@@ -52,6 +52,7 @@ export default function Filter() {
                 for (const [itemId, item] of Object.entries(items)) {
                     const text =
                         `${item.title ?? ''} ${item.subtitle ?? ''}`.toLowerCase();
+
                     if (text.includes(q)) {
                         matches.push({
                             markerId,
@@ -77,6 +78,7 @@ export default function Filter() {
     const toggleAllCategories = useCallback(() => {
         if (mapActiveCategoryCount < mapCategorySet.size)
             return setAllCategories(true);
+
         return setAllCategories(false);
     }, [mapActiveCategoryCount, mapCategorySet.size, setAllCategories]);
 
@@ -121,6 +123,7 @@ export default function Filter() {
                     const filteredEntries = group.entries.filter(({ id }) =>
                         mapCategorySet.has(id)
                     );
+
                     if (filteredEntries.length === 0) return null;
 
                     const anyActive = filteredEntries.some(
@@ -134,9 +137,11 @@ export default function Filter() {
                         setActiveCategories((prev) => {
                             const next = { ...prev };
                             const nextValue = !allActive;
+
                             group.entries.forEach(
                                 (entry) => (next[entry.id] = nextValue)
                             );
+
                             return next;
                         });
                     };

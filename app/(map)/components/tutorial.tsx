@@ -27,6 +27,7 @@ export default function Tutorial() {
 
     const markDone = useEffectEvent(() => {
         const now = new Date().toISOString();
+
         setTutorialDoneAt(now);
         setWhatsNewSeenAt(now);
     });
@@ -115,6 +116,7 @@ export default function Tutorial() {
                                 'Search markers, titles, subtitles, and content.',
                             onNextClick: async () => {
                                 if (isMobile) return driverObj.moveTo(9);
+
                                 return driverObj.moveNext();
                             },
                         },
@@ -180,6 +182,7 @@ export default function Tutorial() {
 
         (async () => {
             const { driver } = await import('driver.js');
+
             if (isCancelled) return;
             driverObj = createTour(driver, () => {
                 if (!isCancelled) markDone();

@@ -14,8 +14,10 @@ import { useLocalStorage } from '@/app/(map)/hooks/use-local-storage';
 // Migrate users who have the old boolean flag set.
 if (typeof window !== 'undefined') {
     const old = localStorage.getItem('isTutorialDone');
+
     if (old !== null) {
         localStorage.removeItem('isTutorialDone');
+
         if (old === 'true') {
             localStorage.setItem(
                 'tutorialDoneAt',
@@ -83,7 +85,9 @@ export function MenuStateProvider({ children }: { children: ReactNode }) {
 
 export function useMenuState() {
     const context = useContext(MenuStateContext);
+
     if (!context)
         throw new Error('useMenuState must be used inside <MenuStateProvider>');
+
     return context;
 }

@@ -15,6 +15,7 @@ export default function Popup() {
     const effectiveCategories = useMemo(() => {
         if (!activePopup) return [];
         const popupCats = allPopups?.[activePopup.featureId] ?? {};
+
         return activeCategoryList.filter((cat) => cat in popupCats);
     }, [activeCategoryList, activePopup, allPopups]);
 
@@ -25,6 +26,7 @@ export default function Popup() {
         ) {
             return selectedCategory;
         }
+
         return effectiveCategories[0];
     }, [selectedCategory, effectiveCategories]);
 

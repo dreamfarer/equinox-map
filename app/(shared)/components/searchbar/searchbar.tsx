@@ -13,6 +13,7 @@ export default function Searchbar({ onSearchAction, className }: Props) {
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
         const value = event.target.value;
+
         setQuery(value);
         onSearchAction(value);
     };

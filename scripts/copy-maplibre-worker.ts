@@ -21,6 +21,7 @@ async function main(): Promise<void> {
     );
 
     await mkdir(TARGET_DIR, { recursive: true });
+
     for (const file of FILES) {
         await copyFile(path.join(sourceDir, file), path.join(TARGET_DIR, file));
         console.log(`Copied ${file} to ${TARGET_DIR}`);

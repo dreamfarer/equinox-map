@@ -56,6 +56,7 @@ export function getMapBoundsLatLng(
     const north = topLeft[1];
     const east = bottomRight[0];
     const south = bottomRight[1];
+
     return [west, south, east, north];
 }
 

@@ -18,7 +18,9 @@ export default function ReactPopup({ children }: { children: ReactNode }) {
             closeButton: false,
             className: 'equinox-popup',
         }).setDOMContent(container);
+
         popupRef.current = popup;
+
         return () => {
             popup.remove();
             popupRef.current = null;
@@ -27,14 +29,18 @@ export default function ReactPopup({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         if (!popupRef.current || !mapInstance) return;
+
         if (!activePopup) {
             popupRef.current.remove();
+
             return;
         }
+
         popupRef.current.setLngLat(activePopup.lngLat);
         popupRef.current.addTo(mapInstance);
     }, [mapInstance, activePopup]);
 
     if (!mapInstance) return null;
+
     return createPortal(children, container);
 }

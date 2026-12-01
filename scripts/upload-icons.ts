@@ -36,6 +36,7 @@ function exitWithError(message: string): never {
 /** Create the client from the credentials of the R2 API token in `.env`. */
 function createClient(): { client: S3Client; bucket: string } {
     const envPath = path.join(root, '.env');
+
     if (existsSync(envPath)) process.loadEnvFile(envPath);
 
     const {
@@ -44,6 +45,7 @@ function createClient(): { client: S3Client; bucket: string } {
         R2_ACCESS_KEY_ID: accessKeyId,
         R2_SECRET_ACCESS_KEY: secretAccessKey,
     } = process.env;
+
     if (!endpoint || !bucket || !accessKeyId || !secretAccessKey) {
         exitWithError(
             'R2_ENDPOINT, R2_BUCKET, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY must be set in .env, see how-to-update.md.'
@@ -59,6 +61,7 @@ function createClient(): { client: S3Client; bucket: string } {
         requestChecksumCalculation: 'WHEN_REQUIRED',
         responseChecksumValidation: 'WHEN_REQUIRED',
     });
+
     return { client, bucket };
 }
 
@@ -78,6 +81,7 @@ async function listRemoteIcons(
                 ContinuationToken: continuationToken,
             })
         );
+
         for (const object of response.Contents ?? []) {
             if (!object.Key) continue;
             remoteIcons.set(
@@ -85,6 +89,7 @@ async function listRemoteIcons(
                 (object.ETag ?? '').replaceAll('"', '')
             );
         }
+
         continuationToken = response.NextContinuationToken;
     } while (continuationToken);
 
@@ -106,7 +111,9 @@ async function uploadIcons(): Promise<void> {
         const key = prefix + file.split(path.sep).join('/');
         const body = await readFile(path.join(iconsDir, file));
         const hash = createHash('md5').update(body).digest('hex');
+
         keys.add(key);
+
         if (remoteIcons.get(key) !== hash) {
             pending.push({ key, body, isNew: !remoteIcons.has(key) });
         }
@@ -127,6 +134,7 @@ async function uploadIcons(): Promise<void> {
                             })
                         );
                     }
+
                     console.log(`${isNew ? 'Added' : 'Updated'} ${key}`);
                 })
         );
@@ -136,10 +144,12 @@ async function uploadIcons(): Promise<void> {
     const orphans = [...remoteIcons.keys()].filter(
         (key) => !keys.has(key) && !key.endsWith('/')
     );
+
     if (orphans.length > 0) {
         const list = isDryRun
             ? `:\n${orphans.map((key) => `- ${key}`).join('\n')}`
             : ', list them with --dry-run.';
+
         console.warn(
             `\n${orphans.length} icon(s) in the bucket are not part of public/icon and were left untouched${list}`
         );

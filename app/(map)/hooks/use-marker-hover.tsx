@@ -23,7 +23,9 @@ export function useMarkerHover() {
                     { hover: false }
                 );
             }
+
             hoveredId = id;
+
             if (hoveredId != null) {
                 mapInstance.setFeatureState(
                     { source: SOURCE_ID, id: hoveredId },
@@ -44,11 +46,15 @@ export function useMarkerHover() {
 
         const onMove = (event: MarkerLayerEvent) => {
             const feature = extractFeature(mapInstance, event);
+
             if (!feature) {
                 if (hoveredId != null) deactivateHover();
+
                 return;
             }
+
             const id = feature.id;
+
             if (id == null || hoveredId === id) return;
             activateHover(id);
         };

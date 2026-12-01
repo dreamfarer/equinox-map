@@ -7,6 +7,7 @@ export function shouldShowTutorial(
     tutorialDoneAt: string | undefined
 ): boolean {
     if (!tutorialDoneAt) return true;
+
     return !!(
         TUTORIAL_REQUIRED_AFTER && tutorialDoneAt < TUTORIAL_REQUIRED_AFTER
     );
@@ -18,6 +19,7 @@ export function shouldShowWhatsNew(
 ): boolean {
     if (shouldShowTutorial(tutorialDoneAt)) return false;
     if (!whatsNewSeenAt) return true;
+
     return !!(
         WHATS_NEW_REQUIRED_AFTER && whatsNewSeenAt < WHATS_NEW_REQUIRED_AFTER
     );

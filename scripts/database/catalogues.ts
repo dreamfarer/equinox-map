@@ -50,6 +50,7 @@ export function readCatalogueExports(): Map<string, CatalogueExport> {
 
     for (const file of files) {
         let catalogue: CatalogueExport;
+
         try {
             catalogue = JSON.parse(
                 readFileSync(path.join(cataloguesDir, file), 'utf8')
@@ -61,18 +62,23 @@ export function readCatalogueExports(): Map<string, CatalogueExport> {
         }
 
         const key = catalogue?.catalog?.key;
+
         if (!key || !Array.isArray(catalogue.entries)) {
             console.warn(`Skipped ${file} because it isn't a catalogue.`);
+
             continue;
         }
+
         if (catalogue.entries.length < catalogue.pagination.total) {
             throw new Error(
                 `${file} only contains ${catalogue.entries.length} of the ${catalogue.pagination.total} entries of ${key}.`
             );
         }
+
         if (catalogues.has(key)) {
             console.warn(`${key} was exported more than once, using ${file}.`);
         }
+
         catalogues.set(key, catalogue);
     }
 

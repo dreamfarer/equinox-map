@@ -12,11 +12,13 @@ export function useFlyToMarker() {
     return useCallback(
         (markerId: string) => {
             const feature = allFeatures[markerId];
+
             if (!feature) return;
 
             if (feature.properties.map === activeMapId) {
                 if (!mapInstance) return;
                 const [lng, lat] = feature.geometry.coordinates;
+
                 mapInstance.flyTo({
                     center: [lng, lat],
                     zoom: 6,
@@ -25,6 +27,7 @@ export function useFlyToMarker() {
                 setActivePopupByFeature(feature);
             } else {
                 const targetMapId = feature.properties.map;
+
                 router.replace(
                     targetMapId === 'alderwood' ? '/' : `/${targetMapId}`
                 );

@@ -33,6 +33,7 @@ export default function WhatsNew() {
 
         (async () => {
             const { driver } = await import('driver.js');
+
             if (isCancelled) return;
             driverObj = driver({
                 showProgress: true,

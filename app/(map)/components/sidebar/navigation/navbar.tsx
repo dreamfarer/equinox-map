@@ -13,8 +13,10 @@ export default function Navbar() {
     const toggleMenu = (target: 'filter' | 'information') => {
         if (isMenuOpen && activeMenuName !== target) {
             setActiveMenuName(target);
+
             return;
         }
+
         setActiveMenuName(target);
         setIsMenuOpen((prev) => !prev);
     };

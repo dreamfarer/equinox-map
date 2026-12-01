@@ -29,6 +29,7 @@ export type GameCatalogue = {
 };
 
 type ItemListRow = { AssetId?: number; ItemClass?: unknown };
+
 type ShopCatalogue = { ID: string; Conditions?: unknown[] };
 
 /** The directories of `/Game/Blueprints/Items` whose items belong in the database. */
@@ -56,7 +57,9 @@ function splitPascalCase(value: string): string {
 function readDisplayName(gamePath: string): string {
     const [asset] = readPackage(gamePath);
     const name = readText(asset.Properties?.DisplayName);
+
     if (!name) throw new Error(`${gamePath} doesn't have a display name.`);
+
     return name;
 }
 
@@ -70,14 +73,17 @@ function readItem(id: string, itemClass: unknown): GameItem {
     const { properties, nativeClass } = readClassDefaults(itemClass);
 
     const name = readText(properties.DisplayName);
+
     if (!name) throw new Error(`${id} doesn't have a display name.`);
 
     const slot = readEnum(properties.Slot) ?? nativeSlots[nativeClass];
+
     if (!slot) {
         throw new Error(
             `Can't determine the slot of ${id}. Add the default slot of "${nativeClass}" to nativeSlots.`
         );
     }
+
     const item: GameItem = {
         id,
         name,
@@ -91,18 +97,22 @@ function readItem(id: string, itemClass: unknown): GameItem {
         !slot.endsWith('Cosmetic') &&
         Boolean(properties.StatsProgression) &&
         statsType !== 'None';
+
     if (hasStats) {
         if (!statsType) {
             throw new Error(`Can't determine the stats type of ${id}.`);
         }
+
         item.statsType = statsType;
 
         const upgradeCosts = resolveObject(properties.UpgradeCosts);
         const resource = readSoftPath(upgradeCosts?.Properties?.Resource);
+
         if (resource) item.upgradeItem = readDisplayName(resource);
     }
 
     const texture = readSoftPath(properties.Image);
+
     if (texture) item.texturePath = `${toExportPath(texture)}.png`;
 
     return item;
@@ -133,29 +143,35 @@ export function readItems(): {
 
         for (const [id, row] of Object.entries(tableRows)) {
             if (!row.ItemClass) continue;
+
             if (rows.has(id)) {
                 throw new Error(`${id} is defined by multiple item lists.`);
             }
+
             rows.set(id, {
                 itemClass: row.ItemClass,
                 inDatabase: itemDirectories.includes(directory),
             });
 
             if (!row.AssetId) continue;
+
             if (assetIds.has(row.AssetId)) {
                 throw new Error(
                     `${id} and ${assetIds.get(row.AssetId)} share the asset ID ${row.AssetId}.`
                 );
             }
+
             assetIds.set(row.AssetId, id);
         }
     }
 
     const byId = (id: string) => {
         const row = rows.get(id);
+
         if (!row) return undefined;
         if (!row.inDatabase) return null;
         if (!items.has(id)) items.set(id, readItem(id, row.itemClass));
+
         return items.get(id);
     };
 
@@ -163,6 +179,7 @@ export function readItems(): {
         byId,
         byAssetId: (assetId) => {
             const id = assetIds.get(assetId);
+
             return id === undefined ? undefined : byId(id);
         },
     };
@@ -183,10 +200,12 @@ export function readCatalogues(): {
         const shop = readPackage(gamePath).find(
             (object) => object.Type === 'ShopAsset'
         );
+
         if (!shop) continue;
 
         const name =
             shopNameOverrides[shop.Name] ?? readText(shop.Properties?.Name);
+
         if (!name) throw new Error(`${shop.Name} doesn't have a name.`);
 
         const shopCatalogues = (shop.Properties?.Catalogs ??
@@ -198,6 +217,7 @@ export function readCatalogues(): {
             const faction = resolveObject(
                 requirement?.Properties?.FactionAsset
             );
+
             return {
                 key: catalogue.ID,
                 faction: readText(faction?.Properties?.DisplayName),
@@ -211,12 +231,15 @@ export function readCatalogues(): {
 
         for (const { key, faction, level } of parsed) {
             const catalogue: GameCatalogue = { shop: name };
+
             if (shopFaction) {
                 catalogue.faction = faction ?? shopFaction;
                 catalogue.level = level ?? 1;
             }
+
             catalogues.set(key, [...(catalogues.get(key) ?? []), catalogue]);
         }
+
         shops.set(
             shop.Name,
             parsed.map(({ key }) => key)
@@ -237,6 +260,7 @@ export function readCurrencies(): Map<string, string[]> {
     for (const gamePath of listPackages('/Game/Blueprints/Data/Currency')) {
         const [currency] = readPackage(gamePath);
         const id = currency.Properties?.ID;
+
         if (typeof id !== 'string') continue;
         currencies.set(id, [
             ...(currencies.get(id) ?? []),
@@ -257,6 +281,7 @@ export function readBundles(): Map<string, string> {
     for (const gamePath of listPackages('/Game/Blueprints/Data/ShopBundles')) {
         const [bundle] = readPackage(gamePath);
         const key = bundle.Properties?.BundleKey;
+
         if (typeof key !== 'string') continue;
         bundles.set(key, readDisplayName(gamePath));
     }

@@ -21,9 +21,11 @@ export function useMapLibreMap() {
 
     useEffect(() => {
         const el = mapContainer;
+
         if (!el || !mapMetadata || !activeMapId) return;
 
         const meta = mapMetadata[activeMapId];
+
         if (!meta) return;
 
         const isDev = process.env.NODE_ENV === 'development';
@@ -73,6 +75,7 @@ export function useMapLibreMap() {
                 const padding = mobile
                     ? { top: 0, right: 0, bottom: vhToPx(40), left: 0 }
                     : { top: 0, right: 0, bottom: 0, left: remToPx(26.25) };
+
                 map.setPadding(padding);
                 map.fitBounds(bounds, { maxZoom: meta.maxZoom, linear: true });
             });
@@ -81,6 +84,7 @@ export function useMapLibreMap() {
         const ro = new ResizeObserver((entries) => {
             const { width } = entries[0].contentRect;
             const isMobile = width < 768;
+
             if (isMobile !== wasMobile) {
                 wasMobile = isMobile;
                 centreForLayout(isMobile);

@@ -45,7 +45,9 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
     const { map } = await params;
     const seo = maps[map];
+
     if (!seo) return {};
+
     return {
         title: seo.title,
         description: seo.description,
@@ -63,6 +65,8 @@ export async function generateMetadata({
 
 export default async function Page({ params }: PageProps) {
     const { map } = await params;
+
     if (!maps[map]) notFound();
+
     return <Map initialMap={map} />;
 }

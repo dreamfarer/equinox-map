@@ -32,16 +32,20 @@ export default function ActiveFilters() {
     ]);
 
     const activeFilters: ActiveFilter[] = [];
+
     categories.forEach((category) => {
         if (!category) return;
         const entry = menuEntryByCategory.get(category);
         const title = entry?.label ?? camelToTitle(category);
+
         filter.get(category)?.forEach((value, option) => {
             if (value === true) {
                 const label = `${entry?.optionPrefix ?? ''}${option}`;
+
                 activeFilters.push({ category, option, title, label });
             } else if (typeof value === 'string' && value !== '') {
                 const label = `${option} ≤ ${value}`;
+
                 activeFilters.push({ category, option, title, label });
             }
         });
@@ -50,8 +54,10 @@ export default function ActiveFilters() {
     const removeFilter = (category: string, option: string) => {
         const nextFilter = getClonedFilter();
         const nextCategoryMap = nextFilter.get(category);
+
         if (!nextCategoryMap) return;
         const currentValue = nextCategoryMap.get(option);
+
         nextCategoryMap.set(
             option,
             typeof currentValue === 'string' ? '' : false

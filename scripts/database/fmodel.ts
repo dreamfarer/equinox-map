@@ -11,7 +11,9 @@ export type GameObject = {
 };
 
 type ObjectReference = { ObjectName: string; ObjectPath: string };
+
 type SoftObjectPath = { AssetPathName: string };
+
 type Text = {
     LocalizedString?: string;
     SourceString?: string;
@@ -37,6 +39,7 @@ export function toExportPath(gamePath: string): string {
     if (!gamePath.startsWith('/Game/')) {
         throw new Error(`"${gamePath}" is not part of the game content.`);
     }
+
     return path.join(contentDir, gamePath.slice('/Game/'.length));
 }
 
@@ -47,16 +50,21 @@ export function toExportPath(gamePath: string): string {
  */
 export function readPackage(gamePath: string): GameObject[] {
     const cached = packages.get(gamePath);
+
     if (cached) return cached;
 
     const filePath = `${toExportPath(gamePath)}.json`;
+
     if (!existsSync(filePath)) {
         throw new Error(
             `${gamePath} is missing in the export of the game files. Run "npm run game:export" first.`
         );
     }
+
     const objects = JSON.parse(readFileSync(filePath, 'utf8')) as GameObject[];
+
     packages.set(gamePath, objects);
+
     return objects;
 }
 
@@ -67,11 +75,13 @@ export function readPackage(gamePath: string): GameObject[] {
  */
 export function listPackages(gameDir: string): string[] {
     const exportDir = toExportPath(gameDir);
+
     if (!existsSync(exportDir)) {
         throw new Error(
             `${gameDir} is missing in the export of the game files. Run "npm run game:export" first.`
         );
     }
+
     return (readdirSync(exportDir, { recursive: true }) as string[])
         .filter((file) => file.endsWith('.json'))
         .map(
@@ -92,13 +102,17 @@ export function resolveObject(reference: unknown): GameObject | undefined {
 
     const [, gamePath, index] =
         reference.ObjectPath.match(/^(.+)\.(\d+)$/) ?? [];
+
     if (!gamePath) {
         throw new Error(`Unexpected object path "${reference.ObjectPath}".`);
     }
+
     const object = readPackage(gamePath)[Number(index)];
+
     if (!object) {
         throw new Error(`${reference.ObjectPath} doesn't exist.`);
     }
+
     return object;
 }
 
@@ -110,7 +124,9 @@ export function resolveObject(reference: unknown): GameObject | undefined {
  */
 export function readSoftPath(reference: unknown): string | undefined {
     const assetPathName = (reference as SoftObjectPath | null)?.AssetPathName;
+
     if (!assetPathName || assetPathName === 'None') return undefined;
+
     return assetPathName.split('.')[0];
 }
 
@@ -123,6 +139,7 @@ export function readText(text: unknown): string | undefined {
     const { LocalizedString, SourceString, CultureInvariantString } =
         (text as Text | null) ?? {};
     const value = LocalizedString ?? SourceString ?? CultureInvariantString;
+
     return value?.trim() || undefined;
 }
 
@@ -147,10 +164,12 @@ export function readClassDefaults(reference: unknown): {
     nativeClass: string;
 } {
     const blueprint = resolveObject(reference);
+
     if (!blueprint) throw new Error('Missing reference to a blueprint class.');
 
     const defaults = resolveObject(blueprint.ClassDefaultObject);
     const parent = blueprint.SuperStruct ?? blueprint.Super;
+
     if (!isObjectReference(parent)) {
         throw new Error(`${blueprint.Name} doesn't have a parent class.`);
     }
@@ -163,6 +182,7 @@ export function readClassDefaults(reference: unknown): {
     }
 
     const inherited = readClassDefaults(parent);
+
     return {
         properties: { ...inherited.properties, ...defaults?.Properties },
         nativeClass: inherited.nativeClass,

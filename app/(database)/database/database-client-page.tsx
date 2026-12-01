@@ -76,6 +76,7 @@ export default function DatabaseClientPage({
         filterOptions.forEach((options, category) => {
             const selected = new Set(params.getAll(category));
             const optionMap = new Map<string, string | boolean>();
+
             options.forEach((option) => {
                 optionMap.set(option, selected.has(option));
             });
@@ -89,9 +90,11 @@ export default function DatabaseClientPage({
                 filterOptions.get(
                     category === 'reputation' ? 'faction' : 'currency'
                 ) ?? [];
+
             options.forEach((option) => optionMap.set(option, ''));
             params.getAll(category).forEach((val) => {
                 const [key, amount] = val.split(':');
+
                 if (key && amount !== undefined) {
                     optionMap.set(key, amount);
                 }

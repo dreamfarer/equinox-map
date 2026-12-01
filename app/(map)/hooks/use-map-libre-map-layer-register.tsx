@@ -32,6 +32,7 @@ export function useMapLibreMapLayerRegister() {
                             mapInstance,
                             `https://cdn.equinoxmap.app/icon/64/${icon}.webp`
                         );
+
                         mapInstance.addImage(icon, img);
                     }
                 })
@@ -138,6 +139,7 @@ export function useMapLibreMapLayerRegister() {
 
     useEffect(() => {
         if (!mapInstance) return;
+
         const applyFilterIfReady = () => {
             if (
                 mapInstance.style &&
@@ -156,8 +158,10 @@ export function useMapLibreMapLayerRegister() {
                 mapInstance.off('styledata', applyFilterIfReady);
             }
         };
+
         applyFilterIfReady();
         mapInstance.on('styledata', applyFilterIfReady);
+
         return () => {
             mapInstance.off('styledata', applyFilterIfReady);
         };
