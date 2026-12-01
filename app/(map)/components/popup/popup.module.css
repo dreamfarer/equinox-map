@@ -67,6 +67,10 @@
     align-self: stretch;
 }
 
+.header h2 {
+    line-height: 1.5;
+}
+
 .header h2,
 .subtitle {
     overflow-wrap: anywhere;
