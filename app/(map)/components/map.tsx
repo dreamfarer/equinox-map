@@ -39,7 +39,11 @@ export default function Map({ initialMap }: Props) {
 
     return (
         <div className={styles.fullScreen}>
-            <div id="map" ref={setMapContainer} className={styles.fullScreen} />
+            <div
+                id="map"
+                ref={setMapContainer}
+                className={`${styles.fullScreen} ${styles.map}`}
+            />
 
             {mapInstance && activePopup && (
                 <ReactPopup>
