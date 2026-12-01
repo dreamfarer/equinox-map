@@ -10,6 +10,7 @@ function link(name: string, href: string) {
 
 export default function Information() {
     const { setTutorialDoneAt } = useMenuState();
+
     return (
         <>
             <h1>Useful Links</h1>

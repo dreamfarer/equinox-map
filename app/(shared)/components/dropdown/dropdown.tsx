@@ -20,11 +20,13 @@ const positionClass: Record<MenuPosition, string> = {
     top: styles.contentTop,
     bottom: styles.contentBottom,
 };
+
 function getCaretOrientation(
     open: boolean,
     menuPosition: MenuPosition
 ): React.CSSProperties {
     const flipped = open !== (menuPosition === 'top');
+
     return flipped ? { transform: 'scale(1, -1)' } : {};
 }
 
@@ -34,6 +36,7 @@ function getMenuOverflowStyle(
     if (menuOverflowDirection === 'left') {
         return { right: '0' };
     }
+
     return { left: '0' };
 }
 
@@ -57,7 +60,9 @@ export default function Dropdown({
                 setOpen(false);
             }
         };
+
         document.addEventListener('mousedown', handleClickOutside);
+
         return () =>
             document.removeEventListener('mousedown', handleClickOutside);
     }, []);

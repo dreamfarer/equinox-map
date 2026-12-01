@@ -9,6 +9,8 @@ export function extractFeature(
     const features = mapInstance.queryRenderedFeatures(event.point, {
         layers: ['markers-layer'],
     });
+
     if (!features?.length) return null;
+
     return features[0] as unknown as TMarkerFeature;
 }

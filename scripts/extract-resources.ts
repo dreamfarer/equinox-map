@@ -7,8 +7,11 @@ type Marker = {
     y: number;
     map: string;
 };
+
 type Markers = Record<string, Marker[]>;
+
 type UEVector = { X: number; Y: number; Z?: number };
+
 type UEJsonObject = {
     Type?: string;
     Name?: string;
@@ -16,7 +19,9 @@ type UEJsonObject = {
     Template?: { ObjectName?: string };
     Properties?: { RelativeLocation?: UEVector };
 };
+
 type Source = { mapName: string; dir: string };
+
 type File = { mapName: string; path: string };
 
 /** Convert internal names to a more human-readable format. */
@@ -59,6 +64,7 @@ function asUEJsonObject(v: unknown): UEJsonObject | null {
 
     if (isRecord(v.Outer)) {
         const outer: UEJsonObject['Outer'] = {};
+
         if (typeof v.Outer.ObjectName === 'string')
             outer.ObjectName = v.Outer.ObjectName;
         obj.Outer = outer;
@@ -66,6 +72,7 @@ function asUEJsonObject(v: unknown): UEJsonObject | null {
 
     if (isRecord(v.Template)) {
         const tpl: UEJsonObject['Template'] = {};
+
         if (typeof v.Template.ObjectName === 'string')
             tpl.ObjectName = v.Template.ObjectName;
         obj.Template = tpl;
@@ -88,10 +95,12 @@ function asUEJsonObject(v: unknown): UEJsonObject | null {
 
 function getXY(obj: UEJsonObject): { x: number; y: number } | null {
     const loc = obj.Properties?.RelativeLocation;
+
     if (!loc) return null;
 
     const x = parseFloat((loc.X / -100).toFixed(4));
     const y = parseFloat((loc.Y / -100).toFixed(4));
+
     return { x, y };
 }
 
@@ -112,11 +121,13 @@ const strategies: Strategy[] = [
         matches: (obj) => typeof obj.Template?.ObjectName === 'string',
         getKeyName: (obj) => {
             const objectName = obj.Template?.ObjectName;
+
             if (!objectName) return null;
 
             const match = objectName.match(
                 /BP_CollectableItem_Currency_(.*?)_/
             );
+
             if (!match) return null;
 
             return match[1].toLowerCase();
@@ -137,9 +148,11 @@ const strategies: Strategy[] = [
 /** Collect all file paths from all Sources. */
 function getAllFiles(sources: Source[]): File[] {
     let results: File[] = [];
+
     for (const source of sources) {
         results = results.concat(getFilesFromSource(source));
     }
+
     return results;
 }
 
@@ -147,9 +160,11 @@ function getAllFiles(sources: Source[]): File[] {
 function getFilesFromSource(source: Source): File[] {
     let results: File[] = [];
     const list = fs.readdirSync(source.dir);
+
     list.forEach((file) => {
         const fullPath = path.join(source.dir, file);
         const fileInfo = fs.statSync(fullPath);
+
         if (fileInfo.isDirectory()) {
             results = results.concat(
                 getFilesFromSource({ mapName: source.mapName, dir: fullPath })
@@ -158,6 +173,7 @@ function getFilesFromSource(source: Source): File[] {
             results.push({ mapName: source.mapName, path: fullPath });
         }
     });
+
     return results;
 }
 
@@ -172,10 +188,12 @@ function extractMarkers(file: File): Markers {
     }
 
     let parsed: unknown;
+
     try {
         parsed = JSON.parse(rawFile) as unknown;
     } catch {
         console.warn(`Invalid JSON in ${file.path}`);
+
         return markers;
     }
 
@@ -183,18 +201,24 @@ function extractMarkers(file: File): Markers {
 
     for (const entry of parsed) {
         const obj = asUEJsonObject(entry);
+
         if (!obj) continue;
         const xy = getXY(obj);
+
         if (!xy) continue;
+
         for (const strat of strategies) {
             if (obj.Type !== strat.type) continue;
             if (obj.Name !== strat.name) continue;
             if (strat.matches && !strat.matches(obj)) continue;
             const rawKey = strat.getKeyName(obj);
+
             if (!rawKey) continue;
             const name = nameOverrides[rawKey] ?? rawKey;
+
             markers[name] ??= [];
             markers[name].push({ map: file.mapName, x: xy.x, y: xy.y });
+
             break;
         }
     }
@@ -210,8 +234,10 @@ function extract() {
 
     const allFiles = getAllFiles(config.sources);
     const grouped: Record<string, Marker[]> = {};
+
     for (const file of allFiles) {
         const markers = extractMarkers(file);
+
         for (const [name, entries] of Object.entries(markers)) {
             grouped[name] ??= [];
             grouped[name].push(...entries);

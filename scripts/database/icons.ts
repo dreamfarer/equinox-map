@@ -39,6 +39,7 @@ async function readPixels(filePath: string) {
  */
 async function looksTheSame(a: string, b: string): Promise<boolean> {
     const [first, second] = await Promise.all([readPixels(a), readPixels(b)]);
+
     if (
         first.info.width !== second.info.width ||
         first.info.height !== second.info.height
@@ -48,10 +49,13 @@ async function looksTheSame(a: string, b: string): Promise<boolean> {
 
     // The colour of a pixel only matters as far as the pixel is visible.
     let difference = 0;
+
     for (let i = 0; i < first.data.length; i += 4) {
         const alphaA = first.data[i + 3];
         const alphaB = second.data[i + 3];
+
         difference += Math.abs(alphaA - alphaB);
+
         for (let channel = 0; channel < 3; channel++) {
             difference +=
                 Math.abs(
@@ -60,6 +64,7 @@ async function looksTheSame(a: string, b: string): Promise<boolean> {
                 ) / 255;
         }
     }
+
     return difference / first.data.length <= tolerance;
 }
 
@@ -84,18 +89,22 @@ export async function prepareIcons(
 
     for (const texturePath of [...texturePaths].sort()) {
         const fileName = `${path.parse(texturePath).name}.webp`;
+
         if (sources.has(fileName)) {
             throw new Error(
                 `${texturePath} and ${sources.get(fileName)} would both be written to ${fileName}.`
             );
         }
+
         if (!existsSync(texturePath)) {
             missing.push(texturePath);
+
             continue;
         }
 
         const outPath = path.join(iconsDir, fileName);
         const tempPath = path.join(tempDir, fileName);
+
         await processImage(
             texturePath,
             tempPath,
@@ -104,9 +113,11 @@ export async function prepareIcons(
             'auto',
             size
         );
+
         if (!existsSync(tempPath)) {
             throw new Error(`${texturePath} couldn't be converted.`);
         }
+
         // Keep the existing icon if nothing visibly changed, so an update
         // only touches the icons that are new or different.
         if (!existsSync(outPath) || !(await looksTheSame(outPath, tempPath))) {
@@ -125,6 +136,7 @@ export async function prepareIcons(
     const kept = new Set(
         keptImagePaths.map((imagePath) => path.posix.basename(imagePath))
     );
+
     for (const file of await readdir(iconsDir)) {
         if (!sources.has(file) && !kept.has(file)) {
             await rm(path.join(iconsDir, file));

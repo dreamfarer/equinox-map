@@ -29,8 +29,10 @@ export default function FilterCategoryMultipleChoice({
     const toggleOption = (option: string) => {
         const nextFilter = getClonedFilter();
         const nextCategoryMap = nextFilter.get(category);
+
         if (!nextCategoryMap) return;
         const currentValue = nextCategoryMap.get(option) ?? false;
+
         nextCategoryMap.set(option, !currentValue);
         writeFilter(nextFilter);
     };
@@ -38,8 +40,10 @@ export default function FilterCategoryMultipleChoice({
     const resetCategory = () => {
         const nextFilter = getClonedFilter();
         const nextCategoryMap = nextFilter.get(category);
+
         if (!nextCategoryMap) return;
         const targetOptions = new Set(options);
+
         nextCategoryMap.forEach((_, option) => {
             if (targetOptions.has(option)) {
                 nextCategoryMap.set(option, false);

@@ -45,6 +45,7 @@ function readListings(items: Items): Map<GameItem, ImportedListing[]> {
 
     for (const [key, catalogueExport] of catalogueExports) {
         const candidates = catalogues.get(key) ?? [];
+
         if (candidates.length !== 1) {
             throw new Error(
                 candidates.length === 0
@@ -52,10 +53,12 @@ function readListings(items: Items): Map<GameItem, ImportedListing[]> {
                     : `Multiple shops of the game offer the catalogue ${key}.`
             );
         }
+
         const [catalogue] = candidates;
 
         for (const entry of catalogueExport.entries) {
             if (entry.entity_kind === 'currency') continue;
+
             if (
                 entry.entity_kind !== 'asset' &&
                 entry.entity_kind !== 'group'
@@ -63,6 +66,7 @@ function readListings(items: Items): Map<GameItem, ImportedListing[]> {
                 console.warn(
                     `Skipped ${entry.entity_name} of ${key} because "${entry.entity_kind}" entries are not supported.`
                 );
+
                 continue;
             }
 
@@ -72,25 +76,30 @@ function readListings(items: Items): Map<GameItem, ImportedListing[]> {
 
             for (const asset of assets) {
                 const item = items.byAssetId(asset.legacy_id);
+
                 if (item === undefined && !entry.purchasable) {
                     // LootLocker already lists upcoming content that the
                     // game files don't contain yet.
                     console.warn(
                         `Skipped ${asset.name} of ${key} because it is unknown to the game and can't be purchased yet.`
                     );
+
                     continue;
                 }
+
                 if (item === undefined) {
                     throw new Error(
                         `${asset.name} (${asset.legacy_id}) of ${key} is unknown to the game. Is the export of /Game/Blueprints/Items up to date?`
                     );
                 }
+
                 if (item === null) continue;
 
                 const bundle =
                     entry.entity_kind === 'group'
                         ? bundles.get(entry.entity_name)
                         : undefined;
+
                 if (entry.entity_kind === 'group' && !bundle) {
                     throw new Error(
                         `The bundle ${entry.entity_name} of ${key} is unknown to the game. Is the export of /Game/Blueprints/Data/ShopBundles up to date?`
@@ -102,8 +111,10 @@ function readListings(items: Items): Map<GameItem, ImportedListing[]> {
                         `Skipped ${entry.entity_name} of ${key} because it doesn't have a price.`
                     );
                 }
+
                 for (const price of entry.prices) {
                     const names = currencies.get(price.currency_id) ?? [];
+
                     if (names.length !== 1) {
                         throw new Error(
                             names.length === 0
@@ -111,6 +122,7 @@ function readListings(items: Items): Map<GameItem, ImportedListing[]> {
                                 : `The currency ${price.currency_name} of ${key} is ambiguous: ${names.join(', ')}.`
                         );
                     }
+
                     listings.set(item, [
                         ...(listings.get(item) ?? []),
                         {
@@ -130,6 +142,7 @@ function readListings(items: Items): Map<GameItem, ImportedListing[]> {
     // Missing one of them would silently drop its items from the database.
     for (const [shop, keys] of shops) {
         const exported = keys.filter((key) => catalogueExports.has(key));
+
         if (exported.length > 0 && exported.length < keys.length) {
             throw new Error(
                 `${shop} is incomplete, the downloaded catalogues are missing: ${keys.filter((key) => !catalogueExports.has(key)).join(', ')}`
@@ -155,11 +168,13 @@ function readExtraItems(items: Items): GameItem[] {
     return extras.flatMap((extra) =>
         extra.items.map((id) => {
             const item = items.byId(id);
+
             if (!item) {
                 throw new Error(
                     `${id} of ${path.basename(extrasPath)} is not an item of the game.`
                 );
             }
+
             return item;
         })
     );
@@ -199,11 +214,14 @@ function keepPastListings(
             ...listing,
             available: false,
         }));
+
         if (past.length === 0) continue;
 
         const item = items.byId(previous.id);
+
         if (!item) {
             goneItems.push({ ...previous, listings: past });
+
             continue;
         }
 
@@ -212,6 +230,7 @@ function keepPastListings(
         const missing = past.filter(
             (listing) => !currentKeys.has(listingKey(listing))
         );
+
         if (missing.length > 0) listings.set(item, [...current, ...missing]);
     }
 
@@ -225,6 +244,7 @@ function keepPastListings(
 async function importDatabase() {
     const items = readItems();
     const listings = readListings(items);
+
     for (const item of readExtraItems(items)) {
         if (!listings.has(item)) listings.set(item, []);
     }
@@ -232,9 +252,11 @@ async function importDatabase() {
     const goneItems = keepPastListings(items, listings);
 
     const texturePaths = new Set<string>();
+
     for (const item of listings.keys()) {
         if (item.texturePath) texturePaths.add(item.texturePath);
     }
+
     const imagePaths = await prepareIcons(
         texturePaths,
         goneItems.flatMap(({ imagePath }) => imagePath ?? [])
@@ -249,6 +271,7 @@ async function importDatabase() {
                     listing,
                 ])
             );
+
             return {
                 ...item,
                 ...(imagePath ? { imagePath } : {}),
@@ -270,6 +293,7 @@ async function importDatabase() {
     const unavailable = importedItems.filter(({ listings }) =>
         listings.every(({ available }) => !available)
     );
+
     if (unavailable.length > 0) {
         console.log(
             `${unavailable.length} item(s) are kept although no shop offers them anymore${goneItems.length > 0 ? `, ${goneItems.length} of them are gone from the game files` : ''}.`
@@ -277,6 +301,7 @@ async function importDatabase() {
     }
 
     const added = await addMissingColours(importedItems.map(({ id }) => id));
+
     if (added.length > 0) {
         console.log(
             `\nAdded ${added.length} item(s) to colours.json with the placeholder ${JSON.stringify(placeholderColours)}, replace it with their actual colours:\n${added.map((id) => `- ${id}`).join('\n')}`

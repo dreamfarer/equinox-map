@@ -71,43 +71,55 @@ export function MarkerProvider({
 
     const allFeatures = useMemo(() => {
         const map = {} as Record<string, TMarkerFeature>;
+
         allMarkers.features.forEach((feature) => {
             map[feature.properties.id] = feature;
         });
+
         return map;
     }, [allMarkers]);
 
     const allMarkerIdsByCategory = useMemo(() => {
         const map = {} as Record<string, Set<string>>;
+
         for (const feature of allMarkers.features) {
             const id = feature.properties.id;
+
             for (const cat of feature.properties.categories ?? []) {
                 if (!map[cat]) map[cat] = new Set<string>();
                 map[cat].add(id);
             }
         }
+
         return map;
     }, [allMarkers]);
 
     const allMarkerIdsByCategoryAndMap = useMemo(() => {
         const result = {} as Record<string, Record<string, Set<string>>>;
+
         for (const feature of allMarkers.features) {
             const { id, map: mapId, categories } = feature.properties;
+
             if (!result[mapId]) result[mapId] = {};
+
             for (const cat of categories ?? []) {
                 if (!result[mapId][cat]) result[mapId][cat] = new Set<string>();
                 result[mapId][cat].add(id);
             }
         }
+
         return result;
     }, [allMarkers]);
 
     const allMarkerCountByMap = useMemo(() => {
         const result = {} as Record<string, number>;
+
         for (const feature of allMarkers.features) {
             const mapId = feature.properties.map;
+
             result[mapId] = (result[mapId] ?? 0) + 1;
         }
+
         return result;
     }, [allMarkers]);
 
@@ -133,9 +145,12 @@ export function MarkerProvider({
         (feature: TMarkerFeature | null) => {
             if (!feature) {
                 setActivePopup(null);
+
                 return;
             }
+
             const featureId = feature.properties.id;
+
             setActivePopup({
                 featureId,
                 lngLat: feature.geometry.coordinates as [number, number],
@@ -184,9 +199,11 @@ export function MarkerProvider({
 
 export function useMarkerContext() {
     const context = useContext(MarkerContext);
+
     if (!context)
         throw new Error(
             'useMarkerContext must be used inside <MarkerProvider>'
         );
+
     return context;
 }

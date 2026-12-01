@@ -10,6 +10,9 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using CUE4Parse_Conversion.Options;
+using CUE4Parse_Conversion.Textures;
+using CUE4Parse_Conversion.Textures.BC;
 using CUE4Parse.Compression;
 using CUE4Parse.Encryption.Aes;
 using CUE4Parse.FileProvider;
@@ -18,9 +21,6 @@ using CUE4Parse.MappingsProvider.Usmap;
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.UE4.Objects.Core.Misc;
 using CUE4Parse.UE4.Versions;
-using CUE4Parse_Conversion.Options;
-using CUE4Parse_Conversion.Textures;
-using CUE4Parse_Conversion.Textures.BC;
 using Microsoft.Win32;
 using Newtonsoft.Json;
 using Serilog;
@@ -79,7 +79,9 @@ int Run(string[] arguments)
     var paksDirectory = Path.Combine(gameDirectory, "ThunderHorse", "Content", "Paks");
     if (!Directory.Exists(paksDirectory))
     {
-        throw new Exception($"{paksDirectory} doesn't exist. Pass the directory of the game with --game.");
+        throw new Exception(
+            $"{paksDirectory} doesn't exist. Pass the directory of the game with --game."
+        );
     }
 
     Console.WriteLine($"Game:    {gameDirectory}");
@@ -89,7 +91,10 @@ int Run(string[] arguments)
     // The parser doesn't throw if it can't read an object, it only logs it and
     // exports the object with properties missing.
     var readErrors = new ReadErrorSink();
-    Log.Logger = new LoggerConfiguration().MinimumLevel.Error().WriteTo.Sink(readErrors).CreateLogger();
+    Log.Logger = new LoggerConfiguration()
+        .MinimumLevel.Error()
+        .WriteTo.Sink(readErrors)
+        .CreateLogger();
 
     InitializeCompression(Path.Combine(root, "tools", "exporter", ".data"));
 
@@ -100,7 +105,10 @@ int Run(string[] arguments)
         new VersionContainer(EGame.GAME_UE5_5),
         StringComparer.OrdinalIgnoreCase
     );
-    provider.MappingsContainer = new FileUsmapTypeMappingsProvider(mappingPath, StringComparer.OrdinalIgnoreCase);
+    provider.MappingsContainer = new FileUsmapTypeMappingsProvider(
+        mappingPath,
+        StringComparer.OrdinalIgnoreCase
+    );
     provider.Initialize();
     provider.SubmitKey(new FGuid(), new FAesKey(new byte[32]));
     provider.PostMount();
@@ -126,7 +134,10 @@ int Run(string[] arguments)
             {
                 var exports = provider.LoadPackage(package).GetExports();
                 var json = JsonConvert.SerializeObject(exports, Formatting.Indented);
-                var target = Path.Combine(outputDirectory, Path.ChangeExtension(package.Path, ".json"));
+                var target = Path.Combine(
+                    outputDirectory,
+                    Path.ChangeExtension(package.Path, ".json")
+                );
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 WriteFile(target, () => File.WriteAllText(target, json));
                 Interlocked.Increment(ref jsonCount);
@@ -152,7 +163,9 @@ int Run(string[] arguments)
         {
             try
             {
-                foreach (var texture in provider.LoadPackage(package).GetExports().OfType<UTexture2D>())
+                foreach (
+                    var texture in provider.LoadPackage(package).GetExports().OfType<UTexture2D>()
+                )
                 {
                     var image = texture.Decode()
                         ?? throw new Exception($"{texture.Name} couldn't be decoded.");
@@ -182,7 +195,8 @@ int Run(string[] arguments)
     if (!failures.IsEmpty)
     {
         Console.Error.WriteLine($"\n{failures.Count} package(s) couldn't be exported:");
-        foreach (var failure in failures.Order().Take(20)) Console.Error.WriteLine($"- {failure}");
+        foreach (var failure in failures.Order().Take(20))
+            Console.Error.WriteLine($"- {failure}");
         Console.Error.WriteLine("\nError: The export is incomplete, run it again.");
         return 1;
     }
@@ -190,11 +204,13 @@ int Run(string[] arguments)
     var ignored = readErrors.Classes.Keys.Where(knownUnreadableClasses.Contains).Order().ToList();
     if (ignored.Count > 0)
     {
-        Console.WriteLine($"Ignored the classes that can't be read with any mapping: {string.Join(", ", ignored)}");
+        Console.WriteLine(
+            $"Ignored the classes that can't be read with any mapping: {string.Join(", ", ignored)}"
+        );
     }
 
-    var classes = readErrors.Classes
-        .Where(entry => !knownUnreadableClasses.Contains(entry.Key))
+    var classes = readErrors
+        .Classes.Where(entry => !knownUnreadableClasses.Contains(entry.Key))
         .OrderByDescending(entry => entry.Value)
         .ToList();
     if (classes.Count > 0)
@@ -202,8 +218,10 @@ int Run(string[] arguments)
         Console.Error.WriteLine(
             $"\nObjects of {classes.Count} class(es) couldn't be read completely and were exported with properties missing:"
         );
-        foreach (var (name, count) in classes.Take(20)) Console.Error.WriteLine($"- {name} ({count}x)");
-        if (classes.Count > 20) Console.Error.WriteLine($"- and {classes.Count - 20} more");
+        foreach (var (name, count) in classes.Take(20))
+            Console.Error.WriteLine($"- {name} ({count}x)");
+        if (classes.Count > 20)
+            Console.Error.WriteLine($"- and {classes.Count - 20} more");
         Console.Error.WriteLine(
             "\nError: The mapping doesn't fit this version of the game. Generate it again as described in "
                 + "\"Export the Mapping\" of how-to-update.md and run the export again. If a class still can't be "
@@ -222,9 +240,14 @@ static string? ReadOption(string[] arguments, string name)
 
 static string FindProjectRoot()
 {
-    for (var directory = new DirectoryInfo(Directory.GetCurrentDirectory()); directory != null; directory = directory.Parent)
+    for (
+        var directory = new DirectoryInfo(Directory.GetCurrentDirectory());
+        directory != null;
+        directory = directory.Parent
+    )
     {
-        if (File.Exists(Path.Combine(directory.FullName, "how-to-update.md"))) return directory.FullName;
+        if (File.Exists(Path.Combine(directory.FullName, "how-to-update.md")))
+            return directory.FullName;
     }
     throw new Exception("Run the exporter from within the project.");
 }
@@ -235,7 +258,8 @@ static string FindGameDirectory()
     var steamPath = OperatingSystem.IsWindows()
         ? Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", null) as string
         : null;
-    var libraries = steamPath == null ? null : Path.Combine(steamPath, "steamapps", "libraryfolders.vdf");
+    var libraries =
+        steamPath == null ? null : Path.Combine(steamPath, "steamapps", "libraryfolders.vdf");
 
     if (libraries != null && File.Exists(libraries))
     {
@@ -243,9 +267,13 @@ static string FindGameDirectory()
         {
             var steamApps = Path.Combine(match.Groups[1].Value.Replace(@"\\", @"\"), "steamapps");
             var manifest = Path.Combine(steamApps, $"appmanifest_{steamAppId}.acf");
-            if (!File.Exists(manifest)) continue;
+            if (!File.Exists(manifest))
+                continue;
 
-            var installDirectory = Regex.Match(File.ReadAllText(manifest), "\"installdir\"\\s+\"(.+?)\"");
+            var installDirectory = Regex.Match(
+                File.ReadAllText(manifest),
+                "\"installdir\"\\s+\"(.+?)\""
+            );
             if (installDirectory.Success)
             {
                 return Path.Combine(steamApps, "common", installDirectory.Groups[1].Value);
@@ -277,25 +305,30 @@ static void InitializeCompression(string dataDirectory)
     Directory.CreateDirectory(dataDirectory);
 
     var oodlePath = Path.Combine(dataDirectory, OodleHelper.OodleFileName);
-    if (!File.Exists(oodlePath)) OodleHelper.DownloadOodleDll(ref oodlePath);
+    if (!File.Exists(oodlePath))
+        OodleHelper.DownloadOodleDll(ref oodlePath);
     OodleHelper.Initialize(oodlePath);
 
     // The texture decoder FModel uses, so that the icons come out identical.
     var detexPath = Path.Combine(dataDirectory, DetexHelper.DLL_NAME);
-    if (!File.Exists(detexPath)) DetexHelper.LoadDll(detexPath);
+    if (!File.Exists(detexPath))
+        DetexHelper.LoadDll(detexPath);
     DetexHelper.Initialize(detexPath);
     TextureDecoder.UseAssetRipperTextureDecoder = false;
 
     var zlibPath = Path.Combine(dataDirectory, ZlibHelper.DllName);
-    if (!File.Exists(zlibPath)) ZlibHelper.DownloadDll(zlibPath);
+    if (!File.Exists(zlibPath))
+        ZlibHelper.DownloadDll(zlibPath);
     ZlibHelper.Initialize(zlibPath);
 }
 
 static List<GameFile> ListPackages(DefaultFileProvider provider, string directory)
 {
     var prefix = directory.TrimEnd('/') + "/";
-    return provider.Files.Values
-        .Where(file => file.Path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+    return provider
+        .Files.Values.Where(file =>
+            file.Path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+        )
         .Where(file => file.Extension is "uasset" or "umap")
         .OrderBy(file => file.Path, StringComparer.Ordinal)
         .ToList();
@@ -321,7 +354,8 @@ static void WriteFile(string target, Action write)
 
 static void ResetDirectory(string directory)
 {
-    if (Directory.Exists(directory)) Directory.Delete(directory, true);
+    if (Directory.Exists(directory))
+        Directory.Delete(directory, true);
     Directory.CreateDirectory(directory);
 }
 

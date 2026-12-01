@@ -50,6 +50,7 @@ function resolveCategoryState(
     return Object.fromEntries(
         categories.map((cat) => {
             const value = stored?.[cat];
+
             return [cat, typeof value === 'boolean' ? value : true];
         })
     ) as Record<TCategory, boolean>;
@@ -143,10 +144,12 @@ export function FilterProvider({
 
 export function useFilterContext() {
     const context = useContext(FilterContext);
+
     if (!context) {
         throw new Error(
             'useFilterContext must be used inside <FilterProvider>'
         );
     }
+
     return context;
 }

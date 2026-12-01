@@ -29,9 +29,11 @@ interface Arguments {
 function parseCropArg(value: string, name: string): number | 'auto' {
     if (value === 'auto') return 'auto';
     const n = Number(value);
+
     if (Number.isNaN(n) || n < 0) {
         exitWithError(`${name} must be a non-negative number or "auto".`);
     }
+
     return n;
 }
 
@@ -55,9 +57,11 @@ function parseArguments(): Arguments {
     if ([quality, size].some((n) => Number.isNaN(n) || n < 0)) {
         exitWithError('quality and size must be non-negative numbers.');
     }
+
     if (quality >= 100) {
         exitWithError('quality must be between 0 and 100.');
     }
+
     if (!fs.existsSync(filePath)) {
         exitWithError(`File not found: ${filePath}`);
     }
@@ -67,6 +71,7 @@ function parseArguments(): Arguments {
 
 async function collectPngFiles(dir: string): Promise<string[]> {
     const entries = await readdir(dir, { recursive: true });
+
     return entries
         .filter((file) => file.endsWith('.png'))
         .map((file) => path.join(dir, file));
@@ -90,6 +95,7 @@ export async function processImage(
     size: number
 ) {
     const meta = await sharp(filePath).metadata();
+
     if (!meta.width || !meta.height) return;
 
     const { info } = await sharp(filePath)
@@ -108,6 +114,7 @@ export async function processImage(
             : cropY;
     const extractWidth = meta.width - left - right;
     const extractHeight = meta.height - top - bottom;
+
     if (extractWidth <= 0 || extractHeight <= 0) return;
 
     await sharp(filePath)
@@ -140,6 +147,7 @@ async function convert(): Promise<void> {
         try {
             const { dir, name } = path.parse(file);
             const outPath = path.join(dir, `${name}.webp`);
+
             await processImage(file, outPath, quality, cropX, cropY, size);
             console.log(`Wrote ${outPath}`);
         } catch (err) {

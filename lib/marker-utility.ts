@@ -8,5 +8,6 @@ export async function loadIcon(
     url: string
 ): Promise<HTMLImageElement | ImageBitmap> {
     const result = await map.loadImage(url);
+
     return result.data;
 }

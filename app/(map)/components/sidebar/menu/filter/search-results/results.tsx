@@ -26,6 +26,7 @@ export default function Results({ results }: Props) {
 
     for (const result of results) {
         const key = `${result.title}::${result.categoryId}`;
+
         if (!grouped.has(key)) {
             grouped.set(key, {
                 title: result.title,
@@ -33,6 +34,7 @@ export default function Results({ results }: Props) {
                 entries: [],
             });
         }
+
         grouped.get(key)!.entries.push({
             markerId: result.markerId,
             categoryId: result.categoryId,

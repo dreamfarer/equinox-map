@@ -10,6 +10,7 @@ export function useTileBackground() {
         const color = activeMapId
             ? mapMetadata[activeMapId]?.backgroundColor
             : undefined;
+
         if (color) {
             document.documentElement.style.setProperty(
                 '--tile-background',

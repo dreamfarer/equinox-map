@@ -5,11 +5,13 @@ import { useMapContext } from '@/app/(map)/context/map-context';
 
 function dim(mapInstance: Map | null, id: Set<string>, state: boolean) {
     if (!mapInstance) return;
+
     try {
         if (!mapInstance.getSource('markers')) return;
     } catch {
         return;
     }
+
     id.forEach((markerId) => {
         mapInstance.setFeatureState(
             { source: 'markers', id: markerId },
@@ -35,6 +37,7 @@ export function useUpdateCollectedMarkers() {
         const removed = new Set(
             prev.values().filter((id) => !collectedMarkerIds.has(id))
         );
+
         dim(mapInstance, removed, false);
         dim(mapInstance, added, true);
         prevRef.current = new Set(collectedMarkerIds);
@@ -43,10 +46,13 @@ export function useUpdateCollectedMarkers() {
     useEffect(() => {
         if (!mapInstance) return;
         updateDimOnCollectedMarkers();
+
         const onStyleData = () => {
             setDimOnCollectedMarkers(); // dim collected on startup
         };
+
         mapInstance.on('styledata', onStyleData);
+
         return () => {
             mapInstance.off('styledata', onStyleData);
         };

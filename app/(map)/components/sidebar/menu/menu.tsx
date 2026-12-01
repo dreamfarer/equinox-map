@@ -28,6 +28,7 @@ export default function Menu() {
 
     const snapPointOptions = useMemo<SnapPointOptions | null>(() => {
         if (vh === null) return null;
+
         return {
             top: Math.round(vh * 0.08),
             mid: Math.round(vh * 0.45),
@@ -38,15 +39,19 @@ export default function Menu() {
     useEffect(() => {
         const mql = window.matchMedia('(max-width: 768px)');
         const update = () => setIsMobile(mql.matches);
+
         update();
         mql.addEventListener('change', update);
+
         return () => mql.removeEventListener('change', update);
     }, [setIsMobile]);
 
     useEffect(() => {
         const compute = () => setVh(window.innerHeight);
+
         compute();
         window.addEventListener('resize', compute);
+
         return () => window.removeEventListener('resize', compute);
     }, []);
 
@@ -59,13 +64,16 @@ export default function Menu() {
         ];
         let best: SnapPoint = 'mid';
         let bestDist = Infinity;
+
         for (const [name, val] of candidates) {
             const d = Math.abs(current - val);
+
             if (d < bestDist) {
                 bestDist = d;
                 best = name;
             }
         }
+
         return best;
     }
 
@@ -89,16 +97,20 @@ export default function Menu() {
             snapPointOptions.top,
             Math.min(snapPointOptions.closed, next)
         );
+
         setDragY(clamped);
     }
 
     function onPointerUpOrCancel(e: PointerEvent) {
         if (!dragging || !isMobile || !snapPointOptions) return;
         setDragging(false);
+
         try {
             (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
         } catch {}
+
         const current = dragY ?? snappedY;
+
         setDragY(null);
         setSnapPoint(nearestSnap(current));
     }
@@ -119,8 +131,10 @@ export default function Menu() {
                 </>
             );
         }
+
         if (isMobile && snapPoint === 'closed') return null;
         if (activeMenuName === 'filter') return <Filter />;
+
         return <Information />;
     }, [activeMenuName, isMobile, router, snapPoint]);
 

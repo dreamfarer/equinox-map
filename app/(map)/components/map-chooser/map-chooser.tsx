@@ -12,6 +12,7 @@ export default function MapChooser() {
 
     function onSelect(name: string) {
         const id = getMapIdByName(name);
+
         if (id) router.replace(id === 'alderwood' ? '/' : `/${id}`);
     }
 

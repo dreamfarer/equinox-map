@@ -17,6 +17,7 @@ export function useMapLibreMapEventRegister() {
 
         const cancelLongPress = () => {
             const id = longPressTimerIdRef.current;
+
             if (id !== null) {
                 window.clearTimeout(id);
                 longPressTimerIdRef.current = null;
@@ -25,45 +26,57 @@ export function useMapLibreMapEventRegister() {
 
         const onClick = (event: MarkerLayerEvent) => {
             const feature = extractFeature(mapInstance, event);
+
             if (!feature) return;
             const markerId = feature.properties.id as string;
+
             if (activePopup && activePopup.featureId === markerId) {
                 return setActivePopupByFeature(null);
             }
+
             setActivePopupByFeature(feature);
         };
 
         const onContextMenu = (event: MarkerLayerEvent) => {
             const feature = extractFeature(mapInstance, event);
+
             if (!feature) return;
             event.preventDefault();
             const id = String(feature.properties.id);
+
             setCollectedMarkerIds((prev) => {
                 const next = new Set(prev);
+
                 if (next.has(id)) {
                     next.delete(id);
                 } else {
                     next.add(id);
                 }
+
                 return next;
             });
         };
 
         const onTouchStart = (event: MarkerLayerEvent) => {
             const feature = extractFeature(mapInstance, event);
+
             if (!feature) return;
             cancelLongPress();
             longPressTimerIdRef.current = window.setTimeout(() => {
                 const feature = extractFeature(mapInstance, event);
+
                 if (!feature) return;
                 const id = feature.properties.id;
+
                 setCollectedMarkerIds((prev) => {
                     const next = new Set(prev);
+
                     if (next.has(id)) {
                         next.delete(id);
                     } else {
                         next.add(id);
                     }
+
                     return next;
                 });
             }, 500);

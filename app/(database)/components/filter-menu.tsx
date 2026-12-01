@@ -23,9 +23,11 @@ export default function FilterMenu() {
         while (pathIdx < menuPath.length) {
             const segment = menuPath[pathIdx];
             const found = levelItems.find((e) => e.label === segment);
+
             if (!found) break;
             current = found;
             pathIdx++;
+
             if (found.children) {
                 levelItems = found.children;
             } else {
@@ -123,6 +125,7 @@ export default function FilterMenu() {
                         optionsOverride={collectLeafValues(currentNode)}
                         optionLabelFormatter={(option) => {
                             const label = option.split('/').at(-1) ?? option;
+
                             return activeEntry.optionPrefix
                                 ? `${activeEntry.optionPrefix}${label}`
                                 : label;

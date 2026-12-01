@@ -11,6 +11,7 @@ export const placeholderColour = '';
 
 async function readJson<T>(filePath: string, fallback?: T): Promise<T> {
     if (fallback !== undefined && !existsSync(filePath)) return fallback;
+
     return JSON.parse(await readFile(filePath, 'utf8')) as T;
 }
 
@@ -28,6 +29,7 @@ export async function readSources(): Promise<{
             `${itemsPath} doesn't exist. Run "npm run database:import" first.`
         );
     }
+
     return {
         items: await readJson<ImportedItem[]>(itemsPath),
         colours: await readJson<Colours>(coloursPath, {}),

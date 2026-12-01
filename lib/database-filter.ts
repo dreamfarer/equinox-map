@@ -36,9 +36,11 @@ function getSelectedOptions(optionMap: Map<string, string | boolean>) {
 function matchesOptions(value: unknown, selectedOptions: string[]): boolean {
     if (selectedOptions.length === 0) return true;
     if (value === undefined || value === null) return false;
+
     if (Array.isArray(value)) {
         return value.some((entry) => selectedOptions.includes(String(entry)));
     }
+
     return selectedOptions.includes(String(value));
 }
 
@@ -50,6 +52,7 @@ function matchesListing(listing: DatabaseListing, filter: Filter): boolean {
             const option = listing[optionField];
             const value = listing[valueField];
             const max = option ? optionMap.get(option) : undefined;
+
             if (
                 value !== undefined &&
                 typeof max === 'string' &&
@@ -57,14 +60,17 @@ function matchesListing(listing: DatabaseListing, filter: Filter): boolean {
                 value > Number(max)
             )
                 return false;
+
             continue;
         }
 
         const field = listingFilterFields.find((field) => field === category);
+
         if (!field) continue;
         if (!matchesOptions(listing[field], getSelectedOptions(optionMap)))
             return false;
     }
+
     return true;
 }
 
@@ -76,9 +82,12 @@ function matchesListing(listing: DatabaseListing, filter: Filter): boolean {
 export function matchesFilter(item: DatabaseItem, filter: Filter): boolean {
     for (const [category, optionMap] of filter.entries()) {
         const field = itemFilterFields.find((field) => field === category);
+
         if (!field && category !== 'availability') continue;
         const value = field ? item[field] : getAvailability(item);
+
         if (!matchesOptions(value, getSelectedOptions(optionMap))) return false;
     }
+
     return item.listings.some((listing) => matchesListing(listing, filter));
 }

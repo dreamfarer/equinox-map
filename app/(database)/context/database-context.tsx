@@ -42,6 +42,7 @@ export function DatabaseProvider({
     const filteredDatabaseItems = useMemo(() => {
         return allDatabaseItems.filter((item) => {
             if (!matchesFilter(item, filter)) return false;
+
             return item.name
                 .toLowerCase()
                 .includes(
@@ -56,6 +57,7 @@ export function DatabaseProvider({
             const nextUrl = params.toString()
                 ? `${pathname}?${params.toString()}`
                 : pathname;
+
             window.history.replaceState(null, '', nextUrl);
         },
         [pathname]
@@ -64,11 +66,13 @@ export function DatabaseProvider({
     const writeSearchQuery = useCallback(
         (query: string) => {
             const params = new URLSearchParams(urlParameters.toString());
+
             if (query.trim()) {
                 params.set('query', query);
             } else {
                 params.delete('query');
             }
+
             updateAddressBar(params);
         },
         [updateAddressBar, urlParameters]
@@ -77,9 +81,11 @@ export function DatabaseProvider({
     const writeFilter = useCallback(
         (filter: Filter) => {
             const params = new URLSearchParams(urlParameters.toString());
+
             for (const [category] of filter.entries()) {
                 params.delete(category);
             }
+
             for (const [category, optionMap] of filter.entries()) {
                 for (const [option, value] of optionMap.entries()) {
                     if (value === true) {
@@ -89,6 +95,7 @@ export function DatabaseProvider({
                     }
                 }
             }
+
             updateAddressBar(params);
         },
         [updateAddressBar, urlParameters]
@@ -96,9 +103,11 @@ export function DatabaseProvider({
 
     const resetFilters = useCallback(() => {
         const params = new URLSearchParams(urlParameters.toString());
+
         for (const category of filter.keys()) {
             params.delete(category);
         }
+
         updateAddressBar(params);
     }, [filter, updateAddressBar, urlParameters]);
 
@@ -137,10 +146,12 @@ export function DatabaseProvider({
 
 export function useDatabaseContext() {
     const context = useContext(DatabaseContext);
+
     if (!context) {
         throw new Error(
             'useDatabaseFilterContext must be used inside <DatabaseProvider>'
         );
     }
+
     return context;
 }

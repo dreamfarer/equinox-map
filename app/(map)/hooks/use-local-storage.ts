@@ -28,15 +28,19 @@ export function useLocalStorage<T>(
                 if (e.storageArea === localStorage && e.key === key)
                     onStoreChange();
             };
+
             const onLocalChange = (e: Event) => {
                 const ce = e as CustomEvent<{ key: string }>;
+
                 if (ce.detail?.key === key) onStoreChange();
             };
+
             window.addEventListener('storage', onStorage);
             window.addEventListener(
                 'local-storage-change',
                 onLocalChange as EventListener
             );
+
             return () => {
                 window.removeEventListener('storage', onStorage);
                 window.removeEventListener(
@@ -51,6 +55,7 @@ export function useLocalStorage<T>(
     const parse = useCallback(
         (raw: string | null): T | undefined => {
             if (raw == null) return initialValue;
+
             try {
                 return deserialize(raw);
             } catch {
@@ -81,11 +86,13 @@ export function useLocalStorage<T>(
                 next instanceof Function
                     ? next(parse(localStorage.getItem(key)))
                     : next;
+
             if (resolved === undefined && removeOnUndefined) {
                 localStorage.removeItem(key);
             } else {
                 localStorage.setItem(key, serialize(resolved as T));
             }
+
             window.dispatchEvent(
                 new CustomEvent('local-storage-change', { detail: { key } })
             );

@@ -20,6 +20,7 @@ function addFilterOption(
     }
 
     const options = filterOptions.get(category)!;
+
     if (!options.includes(option)) {
         options.push(option);
     }
@@ -34,11 +35,13 @@ function buildFilterOptions(allDatabaseItems: DatabaseItem[]): FilterOptions {
                 addFilterOption(filterOptions, field, value);
             }
         }
+
         addFilterOption(filterOptions, 'availability', getAvailability(item));
 
         for (const listing of item.listings) {
             for (const field of listingFilterFields) {
                 const value = listing[field];
+
                 if (value === undefined) continue;
                 addFilterOption(filterOptions, field, value);
             }

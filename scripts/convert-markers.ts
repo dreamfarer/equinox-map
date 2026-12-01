@@ -61,6 +61,7 @@ export async function processDirectMarkers(
         const id = marker.id?.trim() || `${entry.category}-${index}`;
         const icon = marker.icon?.trim() || entry.icon || 'default-marker';
         const anchor = entry.anchor ? entry.anchor : 'bottom';
+
         features[id] = {
             id,
             map: marker.map,
@@ -77,6 +78,7 @@ export async function processDirectMarkers(
         if (!popups[id][entry.category]) popups[id][entry.category] = [];
         const title = marker.title?.trim() || entry.title || '';
         const subtitle = marker.subtitle?.trim() || entry.subtitle || '';
+
         popups[id][entry.category].push({ title, subtitle });
     }
 }
@@ -95,16 +97,21 @@ function processDeferredMarkers(
 ) {
     for (const { marker, category, meta } of deferredMarkers) {
         const targetId = marker.foreignId!.toLowerCase();
+
         if (!popups[targetId]) {
             console.error(`foreignId "${targetId}" not found!`);
+
             continue;
         }
+
         const foreignTitle = primaryMarkers[targetId]?.title;
         const title = marker.title || foreignTitle || meta.title || '';
         const subtitle = marker.subtitle || meta.subtitle || '';
+
         if (!popups[targetId][category]) popups[targetId][category] = [];
         features[targetId].categories.push(category);
         const mapId = features[targetId].map;
+
         if (!mapCategories[mapId]) mapCategories[mapId] = {};
         mapCategories[mapId][category] =
             (mapCategories[mapId][category] ?? 0) + 1;
@@ -144,6 +151,7 @@ async function writeOutput(
             ),
         ])
     );
+
     await mkdir(dataDir, { recursive: true });
     await writeFile(
         path.join(dataDir, 'markers.json'),
@@ -168,9 +176,11 @@ async function build() {
     const markerMetadata = JSON.parse(
         await readFile(markerMetadataPath, 'utf8')
     );
+
     for (const metadataEntry of markerMetadata) {
         const markersPath = path.join(publicDir, metadataEntry.path);
         const markers = JSON.parse(await readFile(markersPath, 'utf8'));
+
         for (const marker of markers) {
             if (marker.foreignId)
                 deferredMarkers.push({
@@ -180,6 +190,7 @@ async function build() {
                 });
             else primaryMarkers[marker.id!] = marker;
         }
+
         await processDirectMarkers(
             markers,
             metadataEntry,
@@ -188,6 +199,7 @@ async function build() {
             mapCategories
         );
     }
+
     processDeferredMarkers(
         primaryMarkers,
         deferredMarkers,
@@ -196,6 +208,7 @@ async function build() {
         mapCategories
     );
     const featureCollection = buildFeatureCollection(features);
+
     await writeOutput(dataDir, featureCollection, popups, mapCategories);
 }
 

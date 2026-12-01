@@ -14,12 +14,15 @@ function validateListing(label: string, listing: ImportedListing): string[] {
 
     if (!listing.shop) errors.push(`Missing shop for ${label}`);
     if (!listing.currency) errors.push(`Missing currency for ${label}`);
+
     if (!Number.isFinite(listing.cost) || listing.cost < 0) {
         errors.push(`Invalid cost for ${label}: ${listing.cost}`);
     }
+
     if ((listing.faction === undefined) !== (listing.level === undefined)) {
         errors.push(`Missing level or faction for ${label}`);
     }
+
     if (listing.level !== undefined && listing.level < 1) {
         errors.push(`Invalid level for ${label}: ${listing.level}`);
     }
@@ -46,6 +49,7 @@ function validateItems(
         if (item.upgradeItem && !item.statsType) {
             errors.push(`Missing statsType for the upgradable ${label}`);
         }
+
         if (
             item.imagePath &&
             !existsSync(path.join(publicDir, item.imagePath))
@@ -54,11 +58,13 @@ function validateItems(
         }
 
         const listings = collectListings(item, extras);
+
         if (listings.length === 0) {
             errors.push(
                 `No listing for ${label}. Add it to extras.json or run "npm run database:import" again.`
             );
         }
+
         for (const listing of listings) {
             errors.push(...validateListing(label, listing));
         }
@@ -91,18 +97,23 @@ function validateColours(items: ImportedItem[], colours: Colours): string[] {
         if (!ids.has(id)) {
             errors.push(`Unknown item ${id} in colours.json`);
         }
+
         // An empty list states that the item deliberately has no colour.
         if (!Array.isArray(itemColours)) {
             errors.push(`Invalid colours for ${id} in colours.json`);
+
             continue;
         }
+
         if (isPlaceholder(itemColours)) continue;
         const invalid = itemColours.filter(
             (colour) => !knownColours.includes(colour)
         );
+
         if (invalid.length > 0) {
             errors.push(`Invalid colours for ${id}: ${invalid.join(', ')}`);
         }
+
         if (new Set(itemColours).size !== itemColours.length) {
             errors.push(`Duplicate colours for ${id}`);
         }
@@ -121,14 +132,17 @@ async function validateDatabase() {
     ];
 
     const withoutImage = items.filter((item) => !item.imagePath);
+
     if (withoutImage.length > 0) {
         console.warn(
             `${withoutImage.length} item(s) without an icon: ${withoutImage.map((item) => item.id).join(', ')}\n`
         );
     }
+
     const withoutColours = items.filter(
         (item) => !colours[item.id] || isPlaceholder(colours[item.id])
     );
+
     if (withoutColours.length > 0) {
         console.warn(
             `${withoutColours.length} item(s) without colours in colours.json: ${withoutColours.map((item) => item.id).join(', ')}\n`
@@ -139,11 +153,14 @@ async function validateDatabase() {
         console.error(
             `Database validation for ${items.length} item(s) failed with ${errors.length} error(s):\n`
         );
+
         for (const error of errors) {
             console.error(`- ${error}`);
         }
+
         process.exit(1);
     }
+
     console.log(`Database validation passed for ${items.length} item(s).`);
 }
 
