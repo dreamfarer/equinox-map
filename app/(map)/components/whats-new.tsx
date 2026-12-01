@@ -54,7 +54,7 @@ export default function WhatsNew() {
                         popover: {
                             title: 'Share Locations',
                             description:
-                                'Click a spot or marker, then copy the URL to share it.',
+                                'Click a spot or marker, then copy the URL to share it with your friends.',
                         },
                     },
                 ],
