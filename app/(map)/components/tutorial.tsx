@@ -104,6 +104,14 @@ export default function Tutorial() {
                         },
                     },
                     {
+                        element: '#map',
+                        popover: {
+                            title: 'Share Locations',
+                            description:
+                                'Click a spot or marker, then copy the URL to share it.',
+                        },
+                    },
+                    {
                         element: '#buttonGroupHorizontal',
                         popover: {
                             title: 'Reset Collection',
@@ -117,7 +125,7 @@ export default function Tutorial() {
                             description:
                                 'Search markers, titles, subtitles, and content.',
                             onNextClick: async () => {
-                                if (isMobile) return driverObj.moveTo(9);
+                                if (isMobile) return driverObj.moveTo(10);
 
                                 return driverObj.moveNext();
                             },
