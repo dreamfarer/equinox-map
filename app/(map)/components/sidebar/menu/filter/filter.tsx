@@ -11,6 +11,7 @@ import { useFilterContext } from '@/app/(map)/context/filter-context';
 import styles from '@/app/(map)/components/sidebar/menu/filter/filter.module.css';
 import { useUpdateActiveMarkerCount } from '@/app/(map)/hooks/use-update-active-marker-count';
 import { useMapContext } from '@/app/(map)/context/map-context';
+import { TCategory } from '@/types/category';
 
 type MarkerSearchResult = {
     markerId: string;
@@ -30,6 +31,7 @@ export default function Filter() {
         toggleActiveCategory,
         setAllCategories,
         getCategoriesForMap,
+        allCategories,
     } = useFilterContext();
     const { activeMapId } = useMapContext();
     const [query, setQuery] = useState('');
@@ -49,6 +51,8 @@ export default function Filter() {
 
         for (const [markerId, categories] of Object.entries(allPopups)) {
             for (const [categoryId, items] of Object.entries(categories)) {
+                if (!allCategories.includes(categoryId as TCategory)) continue;
+
                 for (const [itemId, item] of Object.entries(items)) {
                     const text =
                         `${item.title ?? ''} ${item.subtitle ?? ''}`.toLowerCase();
@@ -67,7 +71,7 @@ export default function Filter() {
         }
 
         return matches;
-    }, [query, allPopups]);
+    }, [query, allPopups, allCategories]);
 
     const mapActiveCategoryCount = useMemo(
         () =>

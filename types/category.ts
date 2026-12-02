@@ -32,3 +32,10 @@ export const categories = [
 ] as const;
 
 export type TCategory = (typeof categories)[number];
+
+// Categories kept in the data but no longer maintained, hidden from the map.
+export const hiddenCategories: readonly TCategory[] = ['weekly-quest'];
+
+export const visibleCategories: readonly TCategory[] = categories.filter(
+    (category) => !hiddenCategories.includes(category)
+);

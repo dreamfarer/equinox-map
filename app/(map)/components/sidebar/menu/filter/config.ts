@@ -24,10 +24,7 @@ export const categoryGroups: CategoryGroup[] = [
     },
     {
         title: 'Quests',
-        entries: [
-            { label: 'Weekly Quests', id: 'weekly-quest' },
-            { label: 'Daily Deliveries', id: 'deliveries' },
-        ],
+        entries: [{ label: 'Daily Deliveries', id: 'deliveries' }],
     },
     {
         title: 'Resources',
