@@ -31,7 +31,7 @@ The deployed interactive map is freely available [here](https://equinoxmap.app/)
 
 ## Statistics
 
-Since launch, the project has seen **73'000** unique visitors and **17'000'130** total requests, aggregated across all years and months. These statistics are provided by Cloudflare.
+Since launch, the project has seen **77'920** unique visitors and **18'100'130** total requests, aggregated across all years and months. These statistics are provided by Cloudflare.
 
 <details>
 <summary>2025</summary>
@@ -108,6 +108,10 @@ Total Requests: **1'360'000**
 **October**\
 Unique Visitors: **5'230** \
 Total Requests: **1'160'000**
+
+**November**\
+Unique Visitors: **4'920** \
+Total Requests: **1'100'000**
 
 </details>
 
