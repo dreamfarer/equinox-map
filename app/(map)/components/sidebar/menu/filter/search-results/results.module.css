@@ -12,3 +12,7 @@
     gap: var(--padding-6xs);
     width: 100%;
 }
+
+.section {
+    margin-top: var(--gap-3xs);
+}

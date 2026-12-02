@@ -7,7 +7,7 @@ import { useFilterContext } from '@/app/(map)/context/filter-context';
 import { useMapContext } from '@/app/(map)/context/map-context';
 
 export function useMarkerFilter(): ExpressionSpecification {
-    const { activeCategoryList } = useFilterContext();
+    const { activeCategoryList, searchMarkerIds } = useFilterContext();
     const { activeMapId } = useMapContext();
 
     return useMemo<ExpressionSpecification>(() => {
@@ -18,6 +18,15 @@ export function useMarkerFilter(): ExpressionSpecification {
             ['get', 'map'],
             activeMapId,
         ];
+
+        // An active search shows exactly its matches, whatever the categories.
+        if (searchMarkerIds) {
+            return [
+                'all',
+                mapFilter,
+                ['in', ['get', 'id'], ['literal', [...searchMarkerIds]]],
+            ];
+        }
 
         if (activeCategoryList.length === 0) {
             return ['all', mapFilter, ['boolean', false]];
@@ -40,5 +49,5 @@ export function useMarkerFilter(): ExpressionSpecification {
         ];
 
         return ['all', mapFilter, categoryFilter];
-    }, [activeMapId, activeCategoryList]);
+    }, [activeMapId, activeCategoryList, searchMarkerIds]);
 }
