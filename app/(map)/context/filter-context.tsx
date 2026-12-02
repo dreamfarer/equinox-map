@@ -8,6 +8,7 @@ import {
     useContext,
     useMemo,
     useCallback,
+    useState,
 } from 'react';
 import { TCategory } from '@/types/category';
 import { useLocalStorage } from '@/app/(map)/hooks/use-local-storage';
@@ -23,6 +24,9 @@ type FilterContextValue = {
     setAllCategories: (show: boolean) => void;
     allCategories: readonly TCategory[];
     getCategoriesForMap: (mapId: string) => TCategory[];
+    /** Markers matching an active search, which override the categories. */
+    searchMarkerIds: ReadonlySet<string> | null;
+    setSearchMarkerIds: (ids: ReadonlySet<string> | null) => void;
 };
 
 type FilterProviderProps = {
@@ -64,6 +68,8 @@ export function FilterProvider({
         useLocalStorage<Partial<Record<TCategory, boolean>>>(
             'active-categories'
         );
+    const [searchMarkerIds, setSearchMarkerIds] =
+        useState<ReadonlySet<string> | null>(null);
 
     const activeCategories = useMemo<Partial<Record<TCategory, boolean>>>(
         () => resolveCategoryState(allCategories, storedCategories),
@@ -133,6 +139,8 @@ export function FilterProvider({
             setAllCategories,
             allCategories,
             getCategoriesForMap,
+            searchMarkerIds,
+            setSearchMarkerIds,
         }),
         [
             activeCategories,
@@ -142,6 +150,7 @@ export function FilterProvider({
             setAllCategories,
             allCategories,
             getCategoriesForMap,
+            searchMarkerIds,
         ]
     );
 

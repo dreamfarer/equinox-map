@@ -1,68 +1,84 @@
 import { useFlyToMarker } from '@/app/(map)/hooks/use-fly-to-marker';
+import { useMapContext } from '@/app/(map)/context/map-context';
 import styles from '@/app/(map)/components/sidebar/menu/filter/search-results/results.module.css';
-
-type MarkerSearchResult = {
-    markerId: string;
-    categoryId: string;
-    itemId: string;
-    title: string;
-    subtitle?: string;
-};
+import { MarkerSearchResult } from '@/types/marker-search-result';
 
 type Props = {
     results: MarkerSearchResult[];
+    activeMapId: string | null;
 };
 
-export default function Results({ results }: Props) {
-    const flyToMarker = useFlyToMarker();
-    const grouped = new Map<
-        string,
-        {
-            title: string;
-            category: string;
-            entries: { markerId: string; categoryId: string; itemId: string }[];
-        }
-    >();
+type ResultGroup = {
+    key: string;
+    title: string;
+    category: string;
+    mapId: string;
+    markerIds: string[];
+};
+
+function groupResults(results: MarkerSearchResult[]): ResultGroup[] {
+    const grouped = new Map<string, ResultGroup>();
 
     for (const result of results) {
-        const key = `${result.title}::${result.categoryId}`;
+        const key = `${result.title}::${result.categoryId}::${result.mapId}`;
+        let group = grouped.get(key);
 
-        if (!grouped.has(key)) {
-            grouped.set(key, {
+        if (!group) {
+            group = {
+                key,
                 title: result.title,
                 category: result.categoryId,
-                entries: [],
-            });
+                mapId: result.mapId,
+                markerIds: [],
+            };
+            grouped.set(key, group);
         }
 
-        grouped.get(key)!.entries.push({
-            markerId: result.markerId,
-            categoryId: result.categoryId,
-            itemId: result.itemId,
-        });
+        group.markerIds.push(result.markerId);
     }
+
+    return Array.from(grouped.values());
+}
+
+export default function Results({ results, activeMapId }: Props) {
+    const flyToMarker = useFlyToMarker();
+    const { mapMetadata } = useMapContext();
+    const groups = groupResults(results);
+    const onThisMap = groups.filter((g) => g.mapId === activeMapId);
+    const onOtherMaps = groups.filter((g) => g.mapId !== activeMapId);
+
+    const renderGroup = (
+        { key, title, category, mapId, markerIds }: ResultGroup,
+        showMap: boolean
+    ) => (
+        <button
+            key={key}
+            className={styles.result}
+            onClick={() => flyToMarker(markerIds[0])}
+        >
+            <p>
+                {title}{' '}
+                {markerIds.length > 1 && <span>({markerIds.length})</span>}
+            </p>
+            <h3>
+                {category}
+                {showMap && ` · ${mapMetadata[mapId]?.name ?? mapId}`}
+            </h3>
+        </button>
+    );
 
     return (
         <div className={styles.results}>
-            {Array.from(grouped.values()).map(
-                ({ title, category, entries }) => {
-                    return (
-                        <button
-                            key={`${title}::${category}`}
-                            className={styles.result}
-                            onClick={() => flyToMarker(entries[0].markerId)}
-                        >
-                            <p>
-                                {title}{' '}
-                                {entries.length && entries.length > 1 && (
-                                    <span>({entries.length})</span>
-                                )}
-                            </p>
-                            <h3>{category}</h3>
-                        </button>
-                    );
-                }
+            {onThisMap.length > 0 && onOtherMaps.length > 0 && (
+                <h2>On This Map</h2>
             )}
+            {onThisMap.map((group) => renderGroup(group, false))}
+            {onOtherMaps.length > 0 && (
+                <h2 className={onThisMap.length > 0 ? styles.section : ''}>
+                    Other Maps
+                </h2>
+            )}
+            {onOtherMaps.map((group) => renderGroup(group, true))}
         </div>
     );
 }

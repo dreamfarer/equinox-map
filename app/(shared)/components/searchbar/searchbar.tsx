@@ -1,26 +1,30 @@
 'use client';
 
-import { useState, ChangeEvent } from 'react';
+import { useState, ChangeEvent, KeyboardEvent } from 'react';
 import { XCircleIcon } from '@phosphor-icons/react';
 
 type Props = {
     onSearchAction: (query: string) => void;
+    /** Controls the query from the parent. Omit to keep it internal. */
+    value?: string;
     className?: string;
 };
 
-export default function Searchbar({ onSearchAction, className }: Props) {
-    const [query, setQuery] = useState('');
+export default function Searchbar({ onSearchAction, value, className }: Props) {
+    const [internalQuery, setInternalQuery] = useState('');
+    const query = value ?? internalQuery;
 
-    const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-        const value = event.target.value;
-
-        setQuery(value);
-        onSearchAction(value);
+    const updateQuery = (next: string) => {
+        setInternalQuery(next);
+        onSearchAction(next);
     };
 
-    const clearSearch = () => {
-        setQuery('');
-        onSearchAction('');
+    const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+        updateQuery(event.target.value);
+    };
+
+    const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+        if (event.key === 'Escape' && query) updateQuery('');
     };
 
     return (
@@ -34,12 +38,13 @@ export default function Searchbar({ onSearchAction, className }: Props) {
                 placeholder="Search …"
                 value={query}
                 onChange={handleChange}
+                onKeyDown={handleKeyDown}
             />
 
             {query && (
                 <button
                     type="button"
-                    onClick={clearSearch}
+                    onClick={() => updateQuery('')}
                     aria-label="Clear search"
                 >
                     <XCircleIcon size={20} weight="regular" />

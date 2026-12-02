@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Category from '@/app/(map)/components/sidebar/menu/filter/category/category';
 import Searchbar from '@/app/(shared)/components/searchbar/searchbar';
 import { useMarkerContext } from '@/app/(map)/context/marker-context';
@@ -11,19 +11,20 @@ import { useFilterContext } from '@/app/(map)/context/filter-context';
 import styles from '@/app/(map)/components/sidebar/menu/filter/filter.module.css';
 import { useUpdateActiveMarkerCount } from '@/app/(map)/hooks/use-update-active-marker-count';
 import { useMapContext } from '@/app/(map)/context/map-context';
+import { useMenuState } from '@/app/(map)/context/menu-state-context';
 import { TCategory } from '@/types/category';
+import { MarkerSearchResult } from '@/types/marker-search-result';
 
-type MarkerSearchResult = {
-    markerId: string;
-    categoryId: string;
-    itemId: string;
-    title: string;
-    subtitle?: string;
-};
+// Delay before the map follows the query, so it does not flicker while typing.
+const MAP_SEARCH_DELAY_MS = 150;
 
 export default function Filter() {
-    const { allPopups, setCollectedMarkerIds, activeCollectedMarkerCount } =
-        useMarkerContext();
+    const {
+        allPopups,
+        allFeatures,
+        setCollectedMarkerIds,
+        activeCollectedMarkerCount,
+    } = useMarkerContext();
     const {
         activeCategories,
         activeCategoryList,
@@ -32,9 +33,20 @@ export default function Filter() {
         setAllCategories,
         getCategoriesForMap,
         allCategories,
+        setSearchMarkerIds,
     } = useFilterContext();
     const { activeMapId } = useMapContext();
+    const { isMenuOpen } = useMenuState();
     const [query, setQuery] = useState('');
+    const [wasMenuOpen, setWasMenuOpen] = useState(isMenuOpen);
+    const isSearching = query.trim() !== '';
+
+    // Closing the panel ends the search, so the map never stays filtered
+    // by a query the user can no longer see.
+    if (isMenuOpen !== wasMenuOpen) {
+        setWasMenuOpen(isMenuOpen);
+        if (!isMenuOpen) setQuery('');
+    }
 
     useUpdateActiveMarkerCount();
 
@@ -44,12 +56,16 @@ export default function Filter() {
     );
 
     const results = useMemo((): MarkerSearchResult[] => {
-        if (!query.trim()) return [];
+        if (!isSearching) return [];
 
         const q = query.toLowerCase();
         const matches: MarkerSearchResult[] = [];
 
         for (const [markerId, categories] of Object.entries(allPopups)) {
+            const mapId = allFeatures[markerId]?.properties.map;
+
+            if (!mapId) continue;
+
             for (const [categoryId, items] of Object.entries(categories)) {
                 if (!allCategories.includes(categoryId as TCategory)) continue;
 
@@ -60,6 +76,7 @@ export default function Filter() {
                     if (text.includes(q)) {
                         matches.push({
                             markerId,
+                            mapId,
                             categoryId,
                             itemId,
                             title: item.title,
@@ -71,7 +88,25 @@ export default function Filter() {
         }
 
         return matches;
-    }, [query, allPopups, allCategories]);
+    }, [isSearching, query, allPopups, allFeatures, allCategories]);
+
+    useEffect(() => {
+        if (!isSearching) {
+            setSearchMarkerIds(null);
+
+            return;
+        }
+
+        const timeout = setTimeout(
+            () => setSearchMarkerIds(new Set(results.map((r) => r.markerId))),
+            MAP_SEARCH_DELAY_MS
+        );
+
+        return () => clearTimeout(timeout);
+    }, [isSearching, results, setSearchMarkerIds]);
+
+    // The panel unmounts when closed on mobile, which also ends the search.
+    useEffect(() => () => setSearchMarkerIds(null), [setSearchMarkerIds]);
 
     const mapActiveCategoryCount = useMemo(
         () =>
@@ -102,27 +137,29 @@ export default function Filter() {
 
     return (
         <>
-            <Searchbar onSearchAction={setQuery} />
-            <MarkerCollectionDisplay></MarkerCollectionDisplay>
-            <div
-                className={`${styles.buttonGroupHorizontal} ${!showResetCollectionButton && styles.noGap}`}
-                id="buttonGroupHorizontal"
-            >
-                <button
-                    className={`outline ${styles.button}`}
-                    onClick={toggleAllCategories}
-                    id="toggleAllCategories"
+            <Searchbar value={query} onSearchAction={setQuery} />
+            {!isSearching && <MarkerCollectionDisplay />}
+            {!isSearching && (
+                <div
+                    className={`${styles.buttonGroupHorizontal} ${!showResetCollectionButton && styles.noGap}`}
+                    id="buttonGroupHorizontal"
                 >
-                    {toggleAllCategoriesText}
-                </button>
-                <button
-                    className={`outline ${styles.button} ${!showResetCollectionButton && styles.hidden}`}
-                    onClick={resetCollection}
-                >
-                    Reset Collection
-                </button>
-            </div>
-            {!query.trim() &&
+                    <button
+                        className={`outline ${styles.button}`}
+                        onClick={toggleAllCategories}
+                        id="toggleAllCategories"
+                    >
+                        {toggleAllCategoriesText}
+                    </button>
+                    <button
+                        className={`outline ${styles.button} ${!showResetCollectionButton && styles.hidden}`}
+                        onClick={resetCollection}
+                    >
+                        Reset Collection
+                    </button>
+                </div>
+            )}
+            {!isSearching &&
                 categoryGroups.map((group) => {
                     const filteredEntries = group.entries.filter(({ id }) =>
                         mapCategorySet.has(id)
@@ -166,11 +203,11 @@ export default function Filter() {
                         />
                     );
                 })}
-            {query &&
+            {isSearching &&
                 (results.length === 0 ? (
                     <p>No matches. (´•︵•`)</p>
                 ) : (
-                    <Results results={results} />
+                    <Results results={results} activeMapId={activeMapId} />
                 ))}
         </>
     );
