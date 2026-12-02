@@ -9,7 +9,7 @@ import {
     useMemo,
     useCallback,
 } from 'react';
-import { categories, TCategory } from '@/types/category';
+import { TCategory } from '@/types/category';
 import { useLocalStorage } from '@/app/(map)/hooks/use-local-storage';
 import mapCategories from '@/app/data/map-categories.json';
 
@@ -21,13 +21,13 @@ type FilterContextValue = {
     toggleActiveCategory: (category: TCategory) => void;
     activeCategoryList: TCategory[];
     setAllCategories: (show: boolean) => void;
-    allCategories: typeof categories;
+    allCategories: readonly TCategory[];
     getCategoriesForMap: (mapId: string) => TCategory[];
 };
 
 type FilterProviderProps = {
     children: ReactNode;
-    allCategories: typeof categories;
+    allCategories: readonly TCategory[];
 };
 
 const FilterContext = createContext<FilterContextValue | undefined>(undefined);
@@ -100,12 +100,18 @@ export function FilterProvider({
         [setActiveCategories]
     );
 
-    const getCategoriesForMap = useCallback((mapId: string): TCategory[] => {
-        return Object.keys(
-            (mapCategories as Record<string, Record<string, number>>)[mapId] ??
-                {}
-        ) as TCategory[];
-    }, []);
+    const getCategoriesForMap = useCallback(
+        (mapId: string): TCategory[] => {
+            return (
+                Object.keys(
+                    (mapCategories as Record<string, Record<string, number>>)[
+                        mapId
+                    ] ?? {}
+                ) as TCategory[]
+            ).filter((category) => allCategories.includes(category));
+        },
+        [allCategories]
+    );
 
     const activeCategoryList = useMemo<TCategory[]>(() => {
         return (
