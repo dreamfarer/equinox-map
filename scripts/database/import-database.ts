@@ -100,7 +100,16 @@ function readListings(items: Items): Map<GameItem, ImportedListing[]> {
                         ? bundles.get(entry.entity_name)
                         : undefined;
 
-                if (entry.entity_kind === 'group' && !bundle) {
+                // Some vendors wrap a single item in a group of the same name,
+                // which is no bundle of the game.
+                const isSingleItemGroup =
+                    assets.length === 1 && asset.name === entry.entity_name;
+
+                if (
+                    entry.entity_kind === 'group' &&
+                    !bundle &&
+                    !isSingleItemGroup
+                ) {
                     throw new Error(
                         `The bundle ${entry.entity_name} of ${key} is unknown to the game. Is the export of /Game/Blueprints/Data/ShopBundles up to date?`
                     );

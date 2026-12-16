@@ -438,6 +438,12 @@
                 "available": true
             },
             {
+                "shop": "Winter Holiday's Shop",
+                "cost": 200,
+                "currency": "Gold Alders",
+                "available": true
+            },
+            {
                 "shop": "Premium Shop Bundles",
                 "bundle": "Winter Cheer Bundle",
                 "cost": 10,
@@ -898,6 +904,20 @@
         ]
     },
     {
+        "id": "Shirt_CanvasJacket_Christmas_Red",
+        "name": "Canvas Jacket (Christmas, Red)",
+        "type": "Shirt",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_UpperBody_CanvasJacket_ChristmasRed.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 900,
+                "currency": "Candy Cane",
+                "available": true
+            }
+        ]
+    },
+    {
         "id": "Shirt_CanvasJacket_DarkGreen",
         "name": "Canvas Jacket (Dark Green)",
         "type": "Shirt",
@@ -1077,6 +1097,20 @@
         ]
     },
     {
+        "id": "Pants_Chinos_Christmas_Red",
+        "name": "Chinos (Christmas, Red)",
+        "type": "Pants",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_LowerBody_Chinos_ChristmasRed.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 400,
+                "currency": "Candy Cane",
+                "available": true
+            }
+        ]
+    },
+    {
         "id": "Pants_Chinos_ForestGreen",
         "name": "Chinos (Forest Green)",
         "type": "Pants",
@@ -1119,6 +1153,62 @@
                 "shop": "Danny's Token Trade",
                 "cost": 50,
                 "currency": "Activity Token",
+                "available": true
+            }
+        ]
+    },
+    {
+        "id": "Hat_ChristmasDiadem_GreenPaleBlue",
+        "name": "Christmas Antlers (Green and Pale Blue)",
+        "type": "Hat",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_Headwear_ChristmasDiadem_GreenPaleBlue.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 10000,
+                "currency": "Silver Sols",
+                "available": true
+            }
+        ]
+    },
+    {
+        "id": "Hat_ChristmasAntlers_RedBrown",
+        "name": "Christmas Antlers (Red and Brown)",
+        "type": "Hat",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_Headwear_ChristmasDiadem_RedBrown.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 500,
+                "currency": "Candy Cane",
+                "available": true
+            }
+        ]
+    },
+    {
+        "id": "Hat_ChristmasTrees_Diadem_Green",
+        "name": "Christmas Trees Diadem (Green)",
+        "type": "Hat",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_Headwear_ChristmasTrees_Green.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 50,
+                "currency": "Candy Cane",
+                "available": true
+            }
+        ]
+    },
+    {
+        "id": "Hat_ChristmasWreath_Green",
+        "name": "Christmas Wreath (Green)",
+        "type": "Hat",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_Headwear_ChristmasWreath_Green.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 500,
+                "currency": "Candy Cane",
                 "available": true
             }
         ]
@@ -1580,6 +1670,20 @@
         ]
     },
     {
+        "id": "Saddle_EnglishSaddle_Christmas_Red",
+        "name": "English Saddle (Christmas, Red)",
+        "type": "Saddle",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_Saddle_EnglishSaddle_ChristmasRed.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 500,
+                "currency": "Candy Cane",
+                "available": true
+            }
+        ]
+    },
+    {
         "id": "Saddle_EnglishSaddle_PremiumPack",
         "name": "English Saddle (Equinox)",
         "type": "Saddle",
@@ -1819,6 +1923,20 @@
                 "shop": "Premium Shop Gear",
                 "cost": 500,
                 "currency": "Gold Alders",
+                "available": true
+            }
+        ]
+    },
+    {
+        "id": "Gloves_GothGloves_Christmas_Beige",
+        "name": "Fingerless Gloves (Christmas, Beige)",
+        "type": "Gloves",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_Hands_GothGloves_ChristmasBeige.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 400,
+                "currency": "Candy Cane",
                 "available": true
             }
         ]
@@ -2188,6 +2306,34 @@
                 "level": 3,
                 "cost": 300,
                 "currency": "Silver Sols",
+                "available": true
+            }
+        ]
+    },
+    {
+        "id": "Shoes_HeavyBoots_Christmas_Green",
+        "name": "Heavy Boots (Christmas, Green)",
+        "type": "Shoes",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_Foot_HeavyBoot_ChristmasGreen.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 400,
+                "currency": "Candy Cane",
+                "available": true
+            }
+        ]
+    },
+    {
+        "id": "Shoes_HeavyBoots_Christmas_Red",
+        "name": "Heavy Boots (Christmas, Red)",
+        "type": "Shoes",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_Foot_HeavyBoot_ChristmasRed.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 400,
+                "currency": "Candy Cane",
                 "available": true
             }
         ]
@@ -2568,6 +2714,12 @@
                 "available": true
             },
             {
+                "shop": "Winter Holiday's Shop",
+                "cost": 400,
+                "currency": "Gold Alders",
+                "available": true
+            },
+            {
                 "shop": "Premium Shop Bundles",
                 "bundle": "Winter Cheer Bundle",
                 "cost": 10,
@@ -2631,6 +2783,48 @@
                 "shop": "Danny's Token Trade",
                 "cost": 50,
                 "currency": "Activity Token",
+                "available": true
+            }
+        ]
+    },
+    {
+        "id": "Shirt_LayeredSweater_Christmas_Green",
+        "name": "Layered Sweater (Chirstmas, Green)",
+        "type": "Shirt",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_UpperBody_LayeredSweater_ChristmasGreen.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 250,
+                "currency": "Candy Cane",
+                "available": true
+            }
+        ]
+    },
+    {
+        "id": "Shirt_LayeredSweater_Christmas_Black",
+        "name": "Layered Sweater (Christmas, Black)",
+        "type": "Shirt",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_UpperBody_LayeredSweater_ChristmasBlack.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 250,
+                "currency": "Candy Cane",
+                "available": true
+            }
+        ]
+    },
+    {
+        "id": "Shirt_LayeredSweater_Christmas_Red",
+        "name": "Layered Sweater (Christmas, Red)",
+        "type": "Shirt",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_UpperBody_LayeredSweater_ChristmasRed.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 250,
+                "currency": "Candy Cane",
                 "available": true
             }
         ]
@@ -3587,6 +3781,20 @@
         ]
     },
     {
+        "id": "Pants_PleatedSkirt_Christmas_Green",
+        "name": "Pleated Skirt (Christmas, Green)",
+        "type": "Pants",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_LowerBody_PleatedSkirt_ChristmasGreen.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 400,
+                "currency": "Candy Cane",
+                "available": true
+            }
+        ]
+    },
+    {
         "id": "Legwraps_Polo",
         "name": "Polo Legwraps",
         "type": "Legwraps",
@@ -3931,6 +4139,20 @@
         ]
     },
     {
+        "id": "Shirt_PufferJacket_Christmas_Red",
+        "name": "Puffer Jacket (Christmas, Red)",
+        "type": "Shirt",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_UpperBody_Pufferjacket_ChristmasRed.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 400,
+                "currency": "Gold Alders",
+                "available": true
+            }
+        ]
+    },
+    {
         "id": "Shirt_PufferJacket_Green",
         "name": "Puffer Jacket (Green)",
         "type": "Shirt",
@@ -4101,6 +4323,12 @@
                 "bundle": "Winter Cheer Bundle",
                 "cost": 1,
                 "currency": "Early Access Coin",
+                "available": true
+            },
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 400,
+                "currency": "Gold Alders",
                 "available": true
             },
             {
@@ -4891,6 +5119,48 @@
         ]
     },
     {
+        "id": "Shirt_SlouchySweater_Christmas_DarkGreen",
+        "name": "Slouchy Sweater (Christmas, Dark Green)",
+        "type": "Shirt",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_UpperBody_SlouchySweater_ChristmasDarkGreen.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 200,
+                "currency": "Gold Alders",
+                "available": true
+            }
+        ]
+    },
+    {
+        "id": "Shirt_SlouchySweater_Christmas_Green",
+        "name": "Slouchy Sweater (Christmas, Green)",
+        "type": "Shirt",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_UpperBody_SlouchySweater_ChristmasGreen.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 200,
+                "currency": "Gold Alders",
+                "available": true
+            }
+        ]
+    },
+    {
+        "id": "Shirt_SlouchySweater_Christmas_Red",
+        "name": "Slouchy Sweater (Christmas, Red)",
+        "type": "Shirt",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_UpperBody_SlouchySweater_ChristmasRed.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 200,
+                "currency": "Gold Alders",
+                "available": true
+            }
+        ]
+    },
+    {
         "id": "Shirt_SlouchySweater_GreenFlowerPattern",
         "name": "Slouchy Sweater (Green Flower Pattern)",
         "type": "Shirt",
@@ -5273,6 +5543,12 @@
                 "available": true
             },
             {
+                "shop": "Winter Holiday's Shop",
+                "cost": 250,
+                "currency": "Gold Alders",
+                "available": true
+            },
+            {
                 "shop": "Premium Shop Bundles",
                 "bundle": "Winter Cheer Bundle",
                 "cost": 10,
@@ -5463,6 +5739,20 @@
         ]
     },
     {
+        "id": "ManeAccessory_GothHat_ChristmasRed",
+        "name": "Top Hat (Christmas, Green)",
+        "type": "Mane Accessory",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_Mane_Goth_HatChristmas.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 500,
+                "currency": "Candy Cane",
+                "available": true
+            }
+        ]
+    },
+    {
         "id": "Hat_Toque",
         "name": "Toque",
         "type": "Hat",
@@ -5594,6 +5884,48 @@
                 "shop": "Danny's Token Trade",
                 "cost": 50,
                 "currency": "Activity Token",
+                "available": true
+            }
+        ]
+    },
+    {
+        "id": "Shirt_TurtleNeck_Christmas_Black",
+        "name": "Turtleneck (Christmas, Black)",
+        "type": "Shirt",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_UpperBody_Turtleneck_ChristmasBlack.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 150,
+                "currency": "Candy Cane",
+                "available": true
+            }
+        ]
+    },
+    {
+        "id": "Shirt_TurtleNeck_Christmas_Brown",
+        "name": "Turtleneck (Christmas, Brown)",
+        "type": "Shirt",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_UpperBody_Turtleneck_ChristmasBrown.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 150,
+                "currency": "Candy Cane",
+                "available": true
+            }
+        ]
+    },
+    {
+        "id": "Shirt_TurtleNeck_Christmas_MintGreen",
+        "name": "Turtleneck (Christmas, Mint Green)",
+        "type": "Shirt",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_UpperBody_Turtleneck_ChristmasMinGreen.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 150,
+                "currency": "Candy Cane",
                 "available": true
             }
         ]
@@ -5838,6 +6170,12 @@
                 "available": true
             },
             {
+                "shop": "Winter Holiday's Shop",
+                "cost": 250,
+                "currency": "Gold Alders",
+                "available": true
+            },
+            {
                 "shop": "Premium Shop Bundles",
                 "bundle": "Winter Cheer Bundle",
                 "cost": 10,
@@ -6019,6 +6357,20 @@
                 "level": 6,
                 "cost": 600,
                 "currency": "Silver Sols",
+                "available": true
+            }
+        ]
+    },
+    {
+        "id": "Blanket_WesternPad_Christmas_Red",
+        "name": "Western Pad (Christmas, Red)",
+        "type": "Blanket",
+        "imagePath": "/icon/256/item/UI_Icon_Gear_Blanket_WesternPad_Christmas_Red.webp",
+        "listings": [
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 500,
+                "currency": "Candy Cane",
                 "available": true
             }
         ]
@@ -6258,6 +6610,12 @@
                 "bundle": "Winter Cheer Bundle",
                 "cost": 1,
                 "currency": "Early Access Coin",
+                "available": true
+            },
+            {
+                "shop": "Winter Holiday's Shop",
+                "cost": 300,
+                "currency": "Gold Alders",
                 "available": true
             },
             {
