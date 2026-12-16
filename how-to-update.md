@@ -6,7 +6,8 @@ The following guide explains how to update the map and database for a new game v
 - [2. Log In to the Game](#2-log-in-to-the-game)
 - [3. Run the Update](#3-run-the-update)
 - [4. Review the Changes](#4-review-the-changes)
-- [5. Upload the Icons](#5-upload-the-icons)
+- [5. Update the Game Version](#5-update-the-game-version)
+- [6. Upload the Icons](#6-upload-the-icons)
 
 ### Optional Steps
 
@@ -69,7 +70,14 @@ _A new kind of resource gets its own file in `public/markers/resources`, but doe
 
 _Shops that can't be visited in-game, like test shops, are left out by `excludedShops` in `scripts/database/fetch-catalogues.ts`._
 
-## 5. Upload the Icons
+## 5. Update the Game Version
+
+The map and the database show the game version they were last updated for, which links to its patch notes.
+
+1. Open the patch notes of the new game version in the [Steam news of Equinox: Homecoming](https://store.steampowered.com/news/app/3258290) and copy their URL.
+2. In `app/(shared)/config/game-version.ts`, set `gameVersion` to the new game version, e.g. `'1.11.0'`, and `gameVersionUrl` to the URL of the patch notes.
+
+## 6. Upload the Icons
 
 The icons are served from a [Cloudflare R2](https://developers.cloudflare.com/r2/) bucket. This step uploads the new and changed icons in `public/icon` to it.
 
